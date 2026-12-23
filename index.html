@@ -1,0 +1,1816 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>히라가나 마스터 - 일본어 문자 학습</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans KR', 'sans-serif'],
+                        jp: ['Noto Sans JP', 'sans-serif'],
+                    },
+                    colors: {
+                        washi: '#FAF8F5',
+                        washiDark: '#F2EFE9',
+                        sumi: '#1E242B',
+                        muted: '#64748B',
+                        indigoJp: '#2B4C7E',
+                        indigoLight: '#3B64A0',
+                        vermilion: '#E04F3E',
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body {
+            background-color: #FAF8F5;
+            color: #1E242B;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans selection:bg-indigoJp/20">
+
+    <!-- 상단 헤더 -->
+    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-stone-200/80">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-indigoJp text-white flex items-center justify-center font-jp font-bold text-lg shadow-sm">
+                    あ
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-extrabold text-sumi tracking-tight leading-none">히라가나 마스터</h1>
+                    <p class="text-[11px] text-muted mt-0.5">컬러 획순 · 발음 · 퀴즈 · 쓰기</p>
+                </div>
+            </div>
+
+            <!-- 암기 진행률 배지 -->
+            <div class="flex items-center gap-2 bg-washi px-3 py-1.5 rounded-full border border-stone-200/80">
+                <span class="text-xs font-semibold text-muted">암기율</span>
+                <span id="header-progress-text" class="text-xs font-extrabold text-indigoJp">0 / 104</span>
+                <div class="w-14 sm:w-20 h-2 bg-stone-200 rounded-full overflow-hidden">
+                    <div id="header-progress-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4대 학습 모드 내비게이션 탭 -->
+        <nav class="max-w-4xl mx-auto px-3 pb-2.5">
+            <div class="grid grid-cols-4 gap-1.5 bg-washiDark p-1 rounded-2xl border border-stone-200/60">
+                <button id="nav-chart" onclick="switchMode('chart')" class="nav-tab-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white text-indigoJp shadow-sm">
+                    📖 문자표
+                </button>
+                <button id="nav-flashcard" onclick="switchMode('flashcard')" class="nav-tab-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold text-muted hover:text-sumi transition-all">
+                    🗂️ 플래시카드
+                </button>
+                <button id="nav-quiz" onclick="switchMode('quiz')" class="nav-tab-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold text-muted hover:text-sumi transition-all">
+                    🎯 퀴즈
+                </button>
+                <button id="nav-writing" onclick="switchMode('writing')" class="nav-tab-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold text-muted hover:text-sumi transition-all">
+                    ✍️ 쓰기연습
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- 메인 컨텐츠 영역 -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-4 py-4 sm:py-6">
+
+        <!-- ==============================================================
+             MODE 1: 문자표 (Chart)
+             ============================================================== -->
+        <section id="mode-chart" class="space-y-4">
+            <!-- 카테고리 탭 및 획순 색상 안내 -->
+            <div class="bg-white p-3 sm:p-4 rounded-2xl border border-stone-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-1.5 bg-washi p-1 rounded-xl border border-stone-200/60">
+                    <button id="cat-seion" onclick="setChartCategory('seion')" class="cat-btn flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-indigoJp text-white shadow-sm transition-all">
+                        청음 (46)
+                    </button>
+                    <button id="cat-dakuon" onclick="setChartCategory('dakuon')" class="cat-btn flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-muted hover:text-sumi transition-all">
+                        탁음·반탁음 (25)
+                    </button>
+                    <button id="cat-yoon" onclick="setChartCategory('yoon')" class="cat-btn flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-muted hover:text-sumi transition-all">
+                        요음 (33)
+                    </button>
+                </div>
+
+                <!-- 획순 컬러 범례 -->
+                <div class="flex items-center justify-center sm:justify-end gap-1.5 text-[11px] font-bold">
+                    <span class="px-2 py-0.5 rounded-full bg-red-50 text-red-600 border border-red-200">1획</span>
+                    <span class="px-2 py-0.5 rounded-full bg-sky-50 text-sky-600 border border-sky-200">2획</span>
+                    <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-600 border border-amber-200">3획</span>
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200">4획</span>
+                </div>
+            </div>
+
+            <!-- 문자표 그리드 컨테이너 -->
+            <div id="chart-grid-container" class="bg-white p-3 sm:p-5 rounded-3xl border border-stone-200/80 shadow-sm"></div>
+        </section>
+
+        <!-- ==============================================================
+             MODE 2: 플래시카드 (Flashcard)
+             ============================================================== -->
+        <section id="mode-flashcard" class="hidden space-y-4 max-w-lg mx-auto">
+            <!-- 필터 및 진행 표시 -->
+            <div class="bg-white p-3.5 rounded-2xl border border-stone-200/80 shadow-sm flex flex-wrap items-center justify-between gap-2">
+                <select id="fc-filter-select" onchange="resetFlashcards()" class="bg-washi border border-stone-200 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-sumi focus:outline-none focus:border-indigoJp">
+                    <option value="all">전체 문자 (104자)</option>
+                    <option value="seion">청음만 (46자)</option>
+                    <option value="dakuon">탁음·반탁음만 (25자)</option>
+                    <option value="yoon">요음만 (33자)</option>
+                    <option value="unmemorized">미암기 문자만</option>
+                </select>
+
+                <div class="flex items-center gap-2">
+                    <label class="flex items-center gap-1.5 text-xs font-semibold text-muted cursor-pointer select-none bg-washi px-2.5 py-1.5 rounded-xl border border-stone-200">
+                        <input type="checkbox" id="fc-stroke-hint-toggle" onchange="renderFlashcard()" class="accent-indigoJp rounded">
+                        획순 힌트
+                    </label>
+                    <span id="fc-counter" class="text-xs font-extrabold text-indigoJp bg-indigoJp/10 px-3 py-1.5 rounded-xl">1 / 46</span>
+                </div>
+            </div>
+
+            <!-- 3D 플립 카드 -->
+            <div class="perspective-1000 w-full h-80 sm:h-96 cursor-pointer" onclick="flipFlashcard()">
+                <div id="fc-card-inner" class="relative w-full h-full transition-transform duration-500 transform-style-3d">
+                    <!-- 앞면 -->
+                    <div class="absolute inset-0 backface-hidden bg-white rounded-3xl border-2 border-stone-200/90 shadow-md flex flex-col items-center justify-between p-6">
+                        <div class="w-full flex items-center justify-between">
+                            <span id="fc-front-badge" class="text-xs font-bold text-muted bg-washi px-3 py-1 rounded-full">청음 · 아행</span>
+                            <button onclick="event.stopPropagation(); speakFlashcardChar(this)" class="w-10 h-10 rounded-full bg-indigoJp/10 hover:bg-indigoJp/20 text-indigoJp flex items-center justify-center transition-all active:scale-95" title="발음 듣기">
+                                🔊
+                            </button>
+                        </div>
+
+                        <div id="fc-front-visual" class="w-44 h-44 flex items-center justify-center">
+                            <span class="font-jp text-8xl font-bold text-sumi">あ</span>
+                        </div>
+
+                        <p class="text-xs text-muted font-medium">카드를 탭하여 발음과 단어 확인</p>
+                    </div>
+
+                    <!-- 뒷면 -->
+                    <div class="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-white to-washi rounded-3xl border-2 border-indigoJp/30 shadow-md flex flex-col items-center justify-between p-6">
+                        <div class="w-full flex items-center justify-between">
+                            <span id="fc-back-char" class="font-jp text-2xl font-bold text-indigoJp">あ</span>
+                            <button onclick="event.stopPropagation(); speakFlashcardWord(this)" class="px-3 py-1.5 rounded-full bg-indigoJp text-white text-xs font-semibold flex items-center gap-1 shadow-sm active:scale-95">
+                                <span>🔊</span>
+                                <span>단어 듣기</span>
+                            </button>
+                        </div>
+
+                        <div class="text-center space-y-2">
+                            <div class="flex items-center justify-center gap-3">
+                                <span id="fc-back-hangul" class="text-4xl font-extrabold text-vermilion">아</span>
+                                <span class="text-stone-300 text-2xl">|</span>
+                                <span id="fc-back-romaji" class="text-3xl font-extrabold text-indigoJp">a</span>
+                            </div>
+                            <p id="fc-back-guide" class="text-xs text-muted bg-white px-3 py-1.5 rounded-xl border border-stone-200/80"></p>
+                        </div>
+
+                        <div class="w-full bg-white p-3.5 rounded-2xl border border-stone-200/80 text-center">
+                            <p class="text-[11px] font-bold text-muted mb-0.5">기초 단어</p>
+                            <p id="fc-back-word-jp" class="font-jp text-xl font-bold text-sumi">あめ</p>
+                            <p id="fc-back-word-mean" class="text-xs font-medium text-muted mt-0.5">아메 (비 / 사탕)</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 학습 평가 및 이동 버튼 -->
+            <div class="grid grid-cols-4 gap-2">
+                <button onclick="prevFlashcard()" class="py-3 px-2 rounded-2xl bg-white border border-stone-200 hover:bg-washi text-sumi font-bold text-xs sm:text-sm transition-all">
+                    ◀ 이전
+                </button>
+                <button onclick="markFlashcard(false)" class="py-3 px-2 rounded-2xl bg-amber-50 border border-amber-200 hover:bg-amber-100 text-amber-700 font-bold text-xs sm:text-sm transition-all">
+                    🔄 다시 학습
+                </button>
+                <button onclick="markFlashcard(true)" class="py-3 px-2 rounded-2xl bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 text-emerald-700 font-bold text-xs sm:text-sm transition-all">
+                    ✅ 외웠음
+                </button>
+                <button onclick="nextFlashcard()" class="py-3 px-2 rounded-2xl bg-white border border-stone-200 hover:bg-washi text-sumi font-bold text-xs sm:text-sm transition-all">
+                    다음 ▶
+                </button>
+            </div>
+        </section>
+
+        <!-- ==============================================================
+             MODE 3: 퀴즈 (Quiz)
+             ============================================================== -->
+        <section id="mode-quiz" class="hidden max-w-xl mx-auto space-y-4">
+            <!-- 퀴즈 설정 화면 -->
+            <div id="quiz-setup-panel" class="bg-white p-5 sm:p-6 rounded-3xl border border-stone-200/80 shadow-sm space-y-5">
+                <div>
+                    <h2 class="text-lg font-extrabold text-sumi">히라가나 실력 테스트</h2>
+                    <p class="text-xs text-muted mt-0.5">원하는 출제 방식과 학습 범위를 선택하세요.</p>
+                </div>
+
+                <!-- 퀴즈 유형 선택 -->
+                <div class="space-y-2">
+                    <label class="text-xs font-bold text-muted block">1. 문제 유형</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <button onclick="selectQuizType('hira_to_pron')" id="qtype-hira_to_pron" class="qtype-btn p-3 rounded-2xl border-2 border-indigoJp bg-indigoJp/5 text-left transition-all">
+                            <div class="text-sm font-bold text-indigoJp">문자 → 발음</div>
+                            <div class="text-[11px] text-muted mt-0.5">あ → 아 (a) 객관식</div>
+                        </button>
+                        <button onclick="selectQuizType('pron_to_hira')" id="qtype-pron_to_hira" class="qtype-btn p-3 rounded-2xl border border-stone-200 bg-white text-left transition-all">
+                            <div class="text-sm font-bold text-sumi">발음 → 문자</div>
+                            <div class="text-[11px] text-muted mt-0.5">아 (a) → あ 객관식</div>
+                        </button>
+                        <button onclick="selectQuizType('typing')" id="qtype-typing" class="qtype-btn p-3 rounded-2xl border border-stone-200 bg-white text-left transition-all">
+                            <div class="text-sm font-bold text-sumi">로마자 타이핑</div>
+                            <div class="text-[11px] text-muted mt-0.5">직접 알파벳 입력</div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 출제 범위 (행 선택) -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-bold text-muted">2. 출제 범위 (행 선택)</label>
+                        <div class="flex gap-2">
+                            <button onclick="toggleAllQuizRows(true)" class="text-[11px] font-bold text-indigoJp hover:underline">전체 선택</button>
+                            <span class="text-stone-300">|</span>
+                            <button onclick="toggleAllQuizRows(false)" class="text-[11px] font-bold text-muted hover:underline">해제</button>
+                        </div>
+                    </div>
+                    <div id="quiz-row-checkboxes" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-48 overflow-y-auto p-1"></div>
+                </div>
+
+                <!-- 시작 버튼 -->
+                <div class="pt-2 flex flex-col sm:flex-row gap-2.5">
+                    <button onclick="startQuiz(false)" class="flex-1 py-3.5 px-5 rounded-2xl bg-indigoJp hover:bg-indigoLight text-white font-bold text-sm shadow-sm transition-all active:scale-98">
+                        🚀 퀴즈 시작하기 (최대 10문제)
+                    </button>
+                    <button id="btn-wrong-note-quiz" onclick="startQuiz(true)" class="hidden py-3.5 px-4 rounded-2xl bg-vermilion/10 hover:bg-vermilion/20 text-vermilion font-bold text-sm transition-all">
+                        📝 오답 노트 복습 (<span id="wrong-note-count">0</span>)
+                    </button>
+                </div>
+            </div>
+
+            <!-- 퀴즈 진행 화면 -->
+            <div id="quiz-play-panel" class="hidden bg-white p-5 sm:p-6 rounded-3xl border border-stone-200/80 shadow-sm space-y-5">
+                <div class="flex items-center justify-between">
+                    <button onclick="quitQuiz()" class="text-xs font-bold text-muted hover:text-sumi px-2.5 py-1.5 rounded-xl bg-washi">
+                        ✕ 나가기
+                    </button>
+                    <span id="quiz-progress-label" class="text-xs font-extrabold text-indigoJp bg-indigoJp/10 px-3 py-1 rounded-full">1 / 10</span>
+                    <span id="quiz-score-label" class="text-xs font-bold text-emerald-600">정답: 0</span>
+                </div>
+
+                <!-- 문제 제시 영역 -->
+                <div class="py-6 bg-washi rounded-2xl border border-stone-200/70 flex flex-col items-center justify-center text-center relative">
+                    <button onclick="speakCurrentQuizQuestion(this)" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white border border-stone-200 text-indigoJp flex items-center justify-center shadow-sm active:scale-95" title="발음 듣기">
+                        🔊
+                    </button>
+                    <p id="quiz-question-sub" class="text-xs font-semibold text-muted mb-2">다음 히라가나의 발음은?</p>
+                    <div id="quiz-question-main" class="font-jp text-7xl font-bold text-sumi">あ</div>
+                </div>
+
+                <!-- 객관식 보기 영역 -->
+                <div id="quiz-options-grid" class="grid grid-cols-2 gap-2.5"></div>
+
+                <!-- 주관식 타이핑 영역 -->
+                <form id="quiz-typing-form" onsubmit="submitTypingAnswer(event)" class="hidden space-y-3">
+                    <input type="text" id="quiz-typing-input" autocomplete="off" autocapitalize="none" placeholder="로마자 입력 (예: a, ka, shi)" class="w-full text-center text-xl font-bold py-3.5 px-4 rounded-2xl border-2 border-stone-300 focus:border-indigoJp focus:outline-none bg-washi">
+                    <button type="submit" class="w-full py-3.5 rounded-2xl bg-indigoJp text-white font-bold text-sm shadow-sm">
+                        정답 확인
+                    </button>
+                </form>
+
+                <!-- 피드백 및 다음 문제 버튼 -->
+                <div id="quiz-feedback-box" class="hidden p-4 rounded-2xl border text-center space-y-3">
+                    <p id="quiz-feedback-text" class="text-sm font-bold"></p>
+                    <button onclick="nextQuizQuestion()" class="w-full py-3 rounded-xl bg-sumi text-white font-bold text-sm">
+                        다음 문제 →
+                    </button>
+                </div>
+            </div>
+
+            <!-- 퀴즈 결과 화면 -->
+            <div id="quiz-result-panel" class="hidden bg-white p-6 rounded-3xl border border-stone-200/80 shadow-sm text-center space-y-5">
+                <div class="w-16 h-16 rounded-full bg-indigoJp/10 text-indigoJp text-3xl flex items-center justify-center mx-auto">
+                    🎉
+                </div>
+                <div>
+                    <h3 class="text-xl font-extrabold text-sumi">퀴즈 완료!</h3>
+                    <p id="quiz-result-summary" class="text-sm text-muted mt-1">10문제 중 8문제를 맞혔습니다.</p>
+                </div>
+                <div class="text-4xl font-extrabold text-indigoJp" id="quiz-result-percent">80점</div>
+                <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
+                    <button onclick="quitQuiz()" class="flex-1 py-3 rounded-2xl bg-washi border border-stone-200 text-sumi font-bold text-sm">
+                        설정으로 돌아가기
+                    </button>
+                    <button onclick="startQuiz(false)" class="flex-1 py-3 rounded-2xl bg-indigoJp text-white font-bold text-sm">
+                        다시 도전하기
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==============================================================
+             MODE 4: 쓰기 연습 (Writing Practice)
+             ============================================================== -->
+        <section id="mode-writing" class="hidden max-w-lg mx-auto space-y-4">
+            <!-- 상단 문자 선택 및 내비게이션 -->
+            <div class="bg-white p-3.5 rounded-2xl border border-stone-200/80 shadow-sm flex items-center justify-between gap-2">
+                <button onclick="changeWritingChar(-1)" class="w-10 h-10 rounded-xl bg-washi hover:bg-washiDark border border-stone-200 font-bold text-sumi flex items-center justify-center">
+                    ◀
+                </button>
+
+                <div class="flex-1 flex items-center justify-center gap-2">
+                    <select id="writing-char-select" onchange="onSelectWritingChar(this.value)" class="bg-washi border border-stone-200 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-sumi focus:outline-none">
+                    </select>
+                    <button onclick="speakWritingChar(this)" class="w-9 h-9 rounded-xl bg-indigoJp text-white flex items-center justify-center shadow-sm active:scale-95" title="발음 듣기">
+                        🔊
+                    </button>
+                </div>
+
+                <button onclick="changeWritingChar(1)" class="w-10 h-10 rounded-xl bg-washi hover:bg-washiDark border border-stone-200 font-bold text-sumi flex items-center justify-center">
+                    ▶
+                </button>
+            </div>
+
+            <!-- 메인 드로잉 카드 -->
+            <div class="bg-white p-4 sm:p-5 rounded-3xl border border-stone-200/80 shadow-sm">
+                <div class="flex items-center justify-between mb-3">
+                    <span id="write-pron-badge" class="px-3 py-1 rounded-full bg-vermilion/10 text-vermilion text-xs font-extrabold">아 (a)</span>
+                    <span id="write-stroke-info" class="text-[11px] sm:text-xs font-medium text-muted">총 3획</span>
+                </div>
+
+                <!-- 캔버스 래퍼 -->
+                <div class="relative w-full max-w-[330px] aspect-square mx-auto bg-washi rounded-2xl border-2 border-stone-300/80 shadow-inner overflow-hidden touch-none">
+                    <!-- 십자 보조선 -->
+                    <div class="absolute inset-0 pointer-events-none flex items-center justify-center">
+                        <div class="w-full border-t border-dashed border-stone-300/80"></div>
+                    </div>
+                    <div class="absolute inset-0 pointer-events-none flex items-center justify-center">
+                        <div class="h-full border-l border-dashed border-stone-300/80"></div>
+                    </div>
+                    <!-- 컬러 획순 SVG 워터마크 오버레이 (DOM API로 안전하게 삽입) -->
+                    <div id="canvas-guide-overlay" class="absolute inset-0 pointer-events-none flex items-center justify-center select-none transition-opacity duration-300"></div>
+                    <!-- 실제 드로잉 캔버스 -->
+                    <canvas id="writing-canvas" class="relative z-10 w-full h-full cursor-crosshair"></canvas>
+                </div>
+
+                <!-- 컨트롤 버튼 및 획순 색상 범례 -->
+                <div class="flex flex-col items-center gap-2.5 mt-4">
+                    <div class="flex items-center gap-1.5 text-[11px] font-bold">
+                        <span class="px-2 py-0.5 rounded-full bg-red-50 text-red-600 border border-red-200">1획</span>
+                        <span class="px-2 py-0.5 rounded-full bg-sky-50 text-sky-600 border border-sky-200">2획</span>
+                        <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-600 border border-amber-200">3획</span>
+                        <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200">4획</span>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-center gap-2">
+                        <button onclick="clearWritingCanvas()" class="px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-sumi font-semibold text-xs sm:text-sm transition-colors">
+                            🧹 지우기
+                        </button>
+                        <button onclick="playStrokeGuideAnimation()" class="px-3.5 py-2 rounded-xl bg-indigoJp/10 hover:bg-indigoJp/20 text-indigoJp font-semibold text-xs sm:text-sm transition-colors">
+                            ✨ 획순 애니메이션
+                        </button>
+                        <label class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-washi border border-stone-200 text-xs font-medium text-muted cursor-pointer select-none">
+                            <input type="checkbox" id="toggle-guide-char" checked onchange="toggleWritingGuide()" class="accent-indigoJp rounded">
+                            가이드 표시
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==============================================================
+         문자 상세 모달 (Chart 클릭 시 열림)
+         ============================================================== -->
+    <div id="char-detail-modal" class="hidden fixed inset-0 z-50 bg-sumi/50 backdrop-blur-xs flex items-center justify-center p-4" onclick="closeCharModal()">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl border border-stone-200 space-y-4" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between">
+                <span id="modal-category-badge" class="text-xs font-bold text-indigoJp bg-indigoJp/10 px-3 py-1 rounded-full">청음 · 아행</span>
+                <button onclick="closeCharModal()" class="w-8 h-8 rounded-full bg-washi hover:bg-stone-200 text-muted font-bold flex items-center justify-center">✕</button>
+            </div>
+
+            <!-- 중앙 큰 컬러 획순 SVG 및 음성 버튼 -->
+            <div class="flex flex-col items-center py-4 bg-washi rounded-2xl border border-stone-200/70">
+                <div id="modal-stroke-svg-box" class="w-40 h-40 flex items-center justify-center"></div>
+                <div class="flex items-center gap-2 mt-1">
+                    <span id="modal-hangul" class="text-2xl font-extrabold text-vermilion">아</span>
+                    <span class="text-stone-300">|</span>
+                    <span id="modal-romaji" class="text-xl font-bold text-indigoJp">a</span>
+                </div>
+                <div class="flex items-center gap-1.5 mt-2 text-[11px] font-bold">
+                    <span class="px-2 py-0.5 rounded-full bg-red-50 text-red-600 border border-red-200">1획</span>
+                    <span class="px-2 py-0.5 rounded-full bg-sky-50 text-sky-600 border border-sky-200">2획</span>
+                    <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-600 border border-amber-200">3획</span>
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200">4획</span>
+                </div>
+                <button onclick="speakModalChar(this)" class="mt-3 px-4 py-2 rounded-full bg-indigoJp hover:bg-indigoLight text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-all active:scale-95">
+                    <span>🔊</span>
+                    <span>발음 듣기</span>
+                </button>
+            </div>
+
+            <!-- 획순 텍스트 및 기초 단어 -->
+            <div class="space-y-2.5 text-sm">
+                <div class="p-3 rounded-2xl bg-washi border border-stone-200/70">
+                    <p class="text-[11px] font-bold text-muted">획순 안내</p>
+                    <p id="modal-stroke-guide" class="text-xs font-semibold text-sumi mt-0.5">총 3획</p>
+                </div>
+                <div class="p-3 rounded-2xl bg-washi border border-stone-200/70 flex items-center justify-between">
+                    <div>
+                        <p class="text-[11px] font-bold text-muted">기초 단어</p>
+                        <p id="modal-word-jp" class="font-jp text-lg font-bold text-sumi mt-0.5">あめ</p>
+                        <p id="modal-word-meaning" class="text-xs text-muted">아메 (비 / 사탕)</p>
+                    </div>
+                    <button onclick="speakModalWord(this)" class="w-9 h-9 rounded-full bg-white border border-stone-200 text-indigoJp flex items-center justify-center shadow-sm active:scale-95">
+                        🔊
+                    </button>
+                </div>
+            </div>
+
+            <!-- 하단 액션 버튼 -->
+            <div class="grid grid-cols-2 gap-2 pt-1">
+                <button id="modal-memorize-btn" onclick="toggleModalMemorized()" class="py-2.5 px-3 rounded-xl font-bold text-xs transition-all bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    ✅ 암기 완료 표시
+                </button>
+                <button onclick="goToWritingFromModal()" class="py-2.5 px-3 rounded-xl font-bold text-xs bg-indigoJp text-white hover:bg-indigoLight transition-all">
+                    ✍️ 직접 써보기
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 중립 알림 토스트 (빨간 에러 팝업 미사용) -->
+    <div id="toast-notification" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full shadow-lg text-xs sm:text-sm font-semibold transition-all duration-300 pointer-events-none bg-sumi text-white opacity-0 translate-y-4"></div>
+
+    <script>
+        // =========================================================================
+        // 1. 획순 색상 팔레트 및 청음 46자 벡터 획순 좌표 데이터
+        // =========================================================================
+        const STROKE_COLORS = ['#EF4444', '#0EA5E9', '#F59E0B', '#10B981', '#8B5CF6'];
+
+        // 100x100 좌표계: d=SVG 경로, s=[배지x, 배지y], a=[화살표x, 화살표y, 회전각]
+        const STROKE_SVG_MAP = {
+            'あ': [
+                { d: 'M 24 31 Q 48 29 73 27', s: [20, 23], a: [75, 27, 0] },
+                { d: 'M 49 16 Q 46 52 50 83', s: [43, 14], a: [50, 85, 90] },
+                { d: 'M 65 44 C 55 68 33 83 25 75 C 18 67 34 48 58 48 C 78 48 84 65 73 79 C 66 86 56 88 49 88', s: [71, 41], a: [48, 88, 180] }
+            ],
+            'い': [
+                { d: 'M 27 26 C 25 46 27 67 36 74 C 40 77 44 70 47 62', s: [21, 22], a: [48, 60, -65] },
+                { d: 'M 67 31 C 74 42 78 56 77 70', s: [64, 24], a: [77, 72, 95] }
+            ],
+            'う': [
+                { d: 'M 41 16 Q 51 20 59 25', s: [36, 14], a: [61, 26, 25] },
+                { d: 'M 29 42 C 45 33 69 34 71 51 C 73 68 57 81 37 86', s: [25, 36], a: [35, 86, 165] }
+            ],
+            'え': [
+                { d: 'M 40 16 Q 51 20 60 24', s: [35, 14], a: [62, 25, 22] },
+                { d: 'M 26 40 L 66 35 L 26 74 C 37 64 49 61 54 71 C 58 80 68 81 79 78', s: [22, 34], a: [81, 78, -10] }
+            ],
+            'お': [
+                { d: 'M 22 33 Q 42 31 61 28', s: [18, 26], a: [63, 28, -5] },
+                { d: 'M 41 16 L 41 77 C 41 84 31 83 25 75 C 20 67 34 53 57 52 C 75 51 82 64 76 76 C 71 84 62 86 55 85', s: [35, 14], a: [53, 85, 185] },
+                { d: 'M 68 25 Q 75 30 81 36', s: [66, 19], a: [82, 37, 45] }
+            ],
+            'か': [
+                { d: 'M 20 39 C 38 35 53 35 55 49 C 56 64 51 77 45 81 C 41 83 37 78 33 74', s: [17, 32], a: [32, 73, -135] },
+                { d: 'M 41 19 C 37 42 29 64 20 80', s: [36, 15], a: [19, 82, 118] },
+                { d: 'M 68 31 C 75 40 81 51 83 61', s: [66, 24], a: [83, 63, 80] }
+            ],
+            'き': [
+                { d: 'M 25 30 Q 47 28 69 24', s: [20, 24], a: [71, 24, -10] },
+                { d: 'M 22 46 Q 48 43 74 38', s: [18, 40], a: [76, 38, -10] },
+                { d: 'M 43 16 C 47 32 53 47 59 59', s: [38, 13], a: [60, 61, 65] },
+                { d: 'M 28 64 C 26 77 41 84 67 82', s: [22, 62], a: [69, 82, 0] }
+            ],
+            'く': [
+                { d: 'M 61 17 L 34 48 C 32 50 32 52 35 55 L 64 84', s: [56, 14], a: [66, 86, 45] }
+            ],
+            'け': [
+                { d: 'M 27 22 C 24 44 25 65 31 79', s: [21, 18], a: [32, 81, 75] },
+                { d: 'M 45 38 Q 62 36 78 33', s: [42, 31], a: [80, 33, -8] },
+                { d: 'M 63 18 C 64 46 61 68 48 84', s: [58, 14], a: [47, 86, 125] }
+            ],
+            'こ': [
+                { d: 'M 31 27 C 46 25 61 26 69 30', s: [26, 21], a: [71, 31, 20] },
+                { d: 'M 27 62 C 25 75 42 79 73 76', s: [21, 59], a: [75, 76, -5] }
+            ],
+            'さ': [
+                { d: 'M 23 36 Q 49 33 74 28', s: [18, 30], a: [76, 28, -10] },
+                { d: 'M 43 17 C 48 33 55 47 62 58', s: [38, 14], a: [63, 60, 60] },
+                { d: 'M 28 63 C 25 76 41 84 67 81', s: [22, 60], a: [69, 81, -5] }
+            ],
+            'し': [
+                { d: 'M 37 19 L 36 62 C 36 78 52 83 74 68', s: [31, 16], a: [76, 67, -30] }
+            ],
+            'す': [
+                { d: 'M 20 31 Q 50 29 79 27', s: [16, 24], a: [81, 27, 0] },
+                { d: 'M 55 16 L 55 54 C 55 64 43 65 41 55 C 39 45 53 42 57 53 C 61 66 53 79 39 86', s: [49, 13], a: [37, 87, 155] }
+            ],
+            'せ': [
+                { d: 'M 18 44 Q 50 40 82 36', s: [14, 37], a: [84, 36, -6] },
+                { d: 'M 64 20 L 63 53 C 63 59 57 60 52 57', s: [58, 16], a: [50, 56, -150] },
+                { d: 'M 35 24 L 35 66 C 35 78 46 80 73 78', s: [29, 20], a: [75, 78, 0] }
+            ],
+            'そ': [
+                { d: 'M 32 22 L 64 20 L 25 51 L 75 45 C 53 52 41 64 44 75 C 47 84 61 85 72 82', s: [27, 16], a: [74, 82, -10] }
+            ],
+            'た': [
+                { d: 'M 21 33 Q 38 31 54 28', s: [17, 26], a: [56, 28, -8] },
+                { d: 'M 39 17 C 35 43 29 66 22 83', s: [34, 14], a: [21, 85, 112] },
+                { d: 'M 54 46 Q 66 43 77 43', s: [51, 40], a: [79, 43, 0] },
+                { d: 'M 51 70 C 52 79 64 81 80 79', s: [47, 65], a: [82, 79, -5] }
+            ],
+            'ち': [
+                { d: 'M 23 32 Q 48 30 72 26', s: [18, 25], a: [74, 26, -8] },
+                { d: 'M 46 17 C 43 34 39 49 35 58 C 47 49 71 49 73 64 C 75 78 58 85 38 85', s: [41, 14], a: [36, 85, 180] }
+            ],
+            'つ': [
+                { d: 'M 21 43 C 43 30 76 31 78 52 C 80 71 60 81 38 83', s: [17, 36], a: [36, 83, 175] }
+            ],
+            'て': [
+                { d: 'M 21 30 L 75 24 C 52 36 41 53 44 68 C 47 80 61 83 74 81', s: [17, 23], a: [76, 81, -5] }
+            ],
+            'と': [
+                { d: 'M 37 19 C 39 30 42 41 46 49', s: [32, 16], a: [47, 51, 68] },
+                { d: 'M 72 34 C 51 43 31 55 32 69 C 33 81 52 82 76 79', s: [71, 27], a: [78, 79, -5] }
+            ],
+            'な': [
+                { d: 'M 20 32 Q 36 30 51 27', s: [16, 25], a: [53, 27, -8] },
+                { d: 'M 37 16 C 33 38 27 57 20 71', s: [32, 13], a: [19, 73, 118] },
+                { d: 'M 63 26 Q 71 31 78 37', s: [61, 20], a: [79, 38, 40] },
+                { d: 'M 61 44 L 61 73 C 61 83 45 84 43 75 C 41 67 56 66 76 77', s: [55, 41], a: [78, 78, 30] }
+            ],
+            'に': [
+                { d: 'M 27 22 C 24 44 25 65 30 79', s: [21, 18], a: [31, 81, 78] },
+                { d: 'M 48 33 Q 63 31 76 30', s: [45, 27], a: [78, 30, -5] },
+                { d: 'M 46 65 C 47 75 61 77 79 75', s: [42, 60], a: [81, 75, -5] }
+            ],
+            'ぬ': [
+                { d: 'M 28 25 C 31 44 37 61 45 73', s: [22, 21], a: [46, 75, 58] },
+                { d: 'M 54 20 C 48 47 36 72 25 75 C 18 77 18 65 28 53 C 42 38 71 36 77 54 C 82 69 68 81 55 77 C 46 74 47 63 57 63 C 66 63 75 70 82 77', s: [49, 16], a: [83, 78, 45] }
+            ],
+            'ね': [
+                { d: 'M 33 17 L 33 84', s: [27, 14], a: [33, 86, 90] },
+                { d: 'M 20 38 L 43 34 L 20 65 C 35 45 63 34 72 47 C 79 58 75 77 61 79 C 51 80 48 70 55 66 C 63 62 74 69 82 77', s: [16, 32], a: [83, 78, 45] }
+            ],
+            'の': [
+                { d: 'M 52 27 C 49 51 39 73 28 75 C 19 77 18 60 28 45 C 41 26 71 25 78 48 C 84 67 69 81 52 84', s: [47, 22], a: [50, 84, 170] }
+            ],
+            'は': [
+                { d: 'M 26 22 C 23 44 24 65 29 79', s: [20, 18], a: [30, 81, 78] },
+                { d: 'M 45 36 Q 62 34 78 31', s: [42, 30], a: [80, 31, -8] },
+                { d: 'M 65 18 L 65 71 C 65 82 47 83 45 73 C 43 64 59 63 80 75', s: [59, 15], a: [82, 76, 30] }
+            ],
+            'ひ': [
+                { d: 'M 21 34 L 38 29 C 28 47 26 68 38 77 C 51 86 69 75 72 52 C 73 43 71 34 69 28', s: [17, 28], a: [68, 26, -105] }
+            ],
+            'ふ': [
+                { d: 'M 42 16 Q 51 20 58 24', s: [37, 14], a: [60, 25, 22] },
+                { d: 'M 44 37 C 54 46 61 59 56 71 C 52 80 43 80 37 74', s: [40, 32], a: [36, 73, -135] },
+                { d: 'M 26 55 C 21 63 18 71 17 77', s: [21, 51], a: [17, 79, 100] },
+                { d: 'M 71 53 C 77 60 82 68 84 76', s: [69, 47], a: [84, 78, 75] }
+            ],
+            'へ': [
+                { d: 'M 17 57 L 37 37 C 40 34 43 34 47 38 L 83 68', s: [14, 51], a: [85, 70, 40] }
+            ],
+            'ほ': [
+                { d: 'M 25 22 C 22 44 23 65 28 79', s: [19, 18], a: [29, 81, 78] },
+                { d: 'M 45 28 Q 61 26 76 24', s: [42, 22], a: [78, 24, -6] },
+                { d: 'M 44 47 Q 61 45 77 43', s: [41, 41], a: [79, 43, -6] },
+                { d: 'M 63 27 L 63 72 C 63 82 46 83 44 73 C 42 64 58 63 79 75', s: [57, 21], a: [81, 76, 30] }
+            ],
+            'ま': [
+                { d: 'M 25 30 Q 50 28 74 25', s: [20, 24], a: [76, 25, -8] },
+                { d: 'M 27 48 Q 50 46 72 43', s: [22, 42], a: [74, 43, -8] },
+                { d: 'M 52 16 L 52 72 C 52 83 34 84 32 74 C 30 64 49 63 74 76', s: [46, 13], a: [76, 77, 28] }
+            ],
+            'み': [
+                { d: 'M 28 26 L 54 22 C 47 44 38 69 27 72 C 19 74 19 62 31 56 C 46 49 68 53 81 66', s: [23, 20], a: [82, 67, 45] },
+                { d: 'M 71 42 C 69 58 63 73 54 84', s: [67, 36], a: [53, 86, 128] }
+            ],
+            'む': [
+                { d: 'M 22 33 Q 38 31 53 28', s: [18, 26], a: [55, 28, -8] },
+                { d: 'M 39 17 L 39 59 C 39 68 27 68 26 59 C 25 50 37 49 39 58 L 39 73 C 39 81 48 83 66 81 C 76 80 78 72 76 62', s: [33, 14], a: [76, 60, -95] },
+                { d: 'M 66 32 Q 74 37 81 43', s: [64, 26], a: [82, 44, 40] }
+            ],
+            'め': [
+                { d: 'M 28 26 C 31 45 37 61 45 73', s: [22, 22], a: [46, 75, 58] },
+                { d: 'M 55 20 C 49 47 37 72 26 75 C 19 77 19 65 29 53 C 43 38 72 36 78 55 C 83 70 69 82 54 84', s: [50, 16], a: [52, 84, 170] }
+            ],
+            'も': [
+                { d: 'M 47 17 L 43 66 C 42 79 53 84 68 79 C 76 76 78 68 75 59', s: [41, 14], a: [75, 57, -100] },
+                { d: 'M 27 35 Q 46 34 64 32', s: [22, 29], a: [66, 32, -5] },
+                { d: 'M 25 54 Q 46 53 66 51', s: [20, 48], a: [68, 51, -5] }
+            ],
+            'や': [
+                { d: 'M 20 46 C 45 32 75 31 79 47 C 82 61 68 70 54 67', s: [16, 40], a: [52, 67, -170] },
+                { d: 'M 51 17 C 55 23 59 29 61 35', s: [47, 13], a: [62, 37, 68] },
+                { d: 'M 33 25 C 38 45 45 66 52 83', s: [28, 21], a: [53, 85, 70] }
+            ],
+            'ゆ': [
+                { d: 'M 31 24 C 28 45 29 66 34 78 C 36 62 46 36 64 36 C 78 36 82 52 75 65 C 68 76 53 79 40 75', s: [25, 20], a: [38, 74, -165] },
+                { d: 'M 57 18 C 58 43 56 67 48 85', s: [52, 14], a: [47, 87, 112] }
+            ],
+            'よ': [
+                { d: 'M 51 35 Q 64 34 76 32', s: [48, 28], a: [78, 32, -8] },
+                { d: 'M 49 18 L 49 71 C 49 82 31 83 29 73 C 27 63 45 62 74 75', s: [43, 15], a: [76, 76, 25] }
+            ],
+            'ら': [
+                { d: 'M 39 17 Q 49 21 58 26', s: [34, 15], a: [60, 27, 25] },
+                { d: 'M 35 32 L 32 58 C 44 47 69 47 71 62 C 73 77 56 85 36 85', s: [29, 29], a: [34, 85, 180] }
+            ],
+            'り': [
+                { d: 'M 33 23 C 30 39 31 53 36 60 C 39 63 42 57 45 50', s: [27, 19], a: [46, 48, -65] },
+                { d: 'M 64 21 C 69 45 66 68 51 84', s: [60, 17], a: [50, 86, 132] }
+            ],
+            'る': [
+                { d: 'M 32 23 L 64 20 L 29 53 C 44 43 71 44 74 61 C 76 76 62 84 48 82 C 39 81 37 72 45 70 C 52 68 59 73 61 79', s: [27, 17], a: [62, 81, 65] }
+            ],
+            'れ': [
+                { d: 'M 34 17 L 34 84', s: [28, 14], a: [34, 86, 90] },
+                { d: 'M 20 38 L 44 34 L 20 65 C 36 45 62 34 67 46 C 70 54 64 69 67 76 C 70 81 77 79 83 72', s: [16, 32], a: [84, 70, -45] }
+            ],
+            'ろ': [
+                { d: 'M 32 23 L 64 20 L 29 53 C 44 43 71 44 74 62 C 76 77 58 85 39 85', s: [27, 17], a: [37, 85, 180] }
+            ],
+            'わ': [
+                { d: 'M 34 17 L 34 84', s: [28, 14], a: [34, 86, 90] },
+                { d: 'M 20 38 L 44 34 L 20 65 C 36 45 66 34 75 50 C 82 64 71 80 51 83', s: [16, 32], a: [49, 83, 170] }
+            ],
+            'を': [
+                { d: 'M 24 30 Q 47 28 70 25', s: [19, 24], a: [72, 25, -8] },
+                { d: 'M 46 16 C 42 32 35 45 27 54 C 37 47 52 47 55 57 C 57 63 57 69 57 74', s: [41, 13], a: [57, 76, 90] },
+                { d: 'M 73 45 C 49 52 30 62 32 73 C 34 82 52 83 75 80', s: [72, 39], a: [77, 80, -5] }
+            ],
+            'ん': [
+                { d: 'M 46 21 L 26 75 C 34 59 47 48 54 54 C 59 59 56 72 62 77 C 68 82 77 77 83 66', s: [41, 17], a: [84, 64, -60] }
+            ]
+        };
+
+        // =========================================================================
+        // 2. 순수 DOM API(createElementNS) 기반 컬러 획순 SVG 생성기 (문자열 태그 파싱 충돌 방지)
+        // =========================================================================
+        function createSvgEl(tag, attrs = {}) {
+            const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+            for (const [key, val] of Object.entries(attrs)) {
+                el.setAttribute(key, String(val));
+            }
+            return el;
+        }
+
+        function createBadgeNode(x, y, label, color, opacity = 1) {
+            const g = createSvgEl('g', {
+                transform: `translate(${x}, ${y})`,
+                opacity: opacity
+            });
+            const circle = createSvgEl('circle', {
+                cx: 0,
+                cy: 0,
+                r: 6.4,
+                fill: '#FFFFFF',
+                stroke: color,
+                'stroke-width': 1.8
+            });
+            const text = createSvgEl('text', {
+                x: 0,
+                y: 0.5,
+                'text-anchor': 'middle',
+                'dominant-baseline': 'central',
+                fill: color,
+                'font-size': 7.5,
+                'font-weight': 800,
+                'font-family': 'Inter, sans-serif'
+            });
+            text.textContent = label;
+            g.appendChild(circle);
+            g.appendChild(text);
+            return g;
+        }
+
+        function renderStrokeOrderSVG(container, charStr, sizeClass = 'w-full h-full', isWatermark = false, visibleStrokeLimit = null) {
+            if (!container) return;
+            container.innerHTML = '';
+
+            const svg = createSvgEl('svg', {
+                viewBox: '0 0 100 100',
+                class: `${sizeClass} select-none pointer-events-none`
+            });
+
+            const baseOpacity = isWatermark ? 0.72 : 0.96;
+            const strokes = STROKE_SVG_MAP[charStr];
+
+            if (strokes) {
+                const pathLayer = createSvgEl('g');
+                const badgeLayer = createSvgEl('g');
+
+                strokes.forEach((st, idx) => {
+                    const color = STROKE_COLORS[idx % STROKE_COLORS.length];
+                    const num = idx + 1;
+                    const [sx, sy] = st.s;
+                    const [ax, ay, angle] = st.a;
+                    const isVisible = visibleStrokeLimit === null || num <= visibleStrokeLimit;
+                    const strokeOpacity = isVisible ? baseOpacity : 0.14;
+
+                    const path = createSvgEl('path', {
+                        d: st.d,
+                        fill: 'none',
+                        stroke: color,
+                        'stroke-width': 6.4,
+                        'stroke-linecap': 'round',
+                        'stroke-linejoin': 'round',
+                        opacity: strokeOpacity
+                    });
+                    pathLayer.appendChild(path);
+
+                    const arrowGroup = createSvgEl('g', {
+                        transform: `translate(${ax}, ${ay}) rotate(${angle})`,
+                        opacity: strokeOpacity
+                    });
+                    const poly = createSvgEl('polygon', {
+                        points: '-5,-3.5 3.5,0 -5,3.5',
+                        fill: color
+                    });
+                    arrowGroup.appendChild(poly);
+                    pathLayer.appendChild(arrowGroup);
+
+                    badgeLayer.appendChild(createBadgeNode(sx, sy, String(num), color, isVisible ? 1 : 0.35));
+                });
+
+                svg.appendChild(pathLayer);
+                svg.appendChild(badgeLayer);
+                container.appendChild(svg);
+                return;
+            }
+
+            // 요음 (예: きゃ) 2글자 컬러 구분
+            if (charStr.length === 2) {
+                const t1 = createSvgEl('text', {
+                    x: 34,
+                    y: 55,
+                    'text-anchor': 'middle',
+                    'dominant-baseline': 'central',
+                    fill: STROKE_COLORS[0],
+                    'font-size': 52,
+                    'font-weight': 700,
+                    'font-family': "'Noto Sans JP', sans-serif",
+                    opacity: baseOpacity
+                });
+                t1.textContent = charStr[0];
+
+                const t2 = createSvgEl('text', {
+                    x: 74,
+                    y: 63,
+                    'text-anchor': 'middle',
+                    'dominant-baseline': 'central',
+                    fill: STROKE_COLORS[1],
+                    'font-size': 36,
+                    'font-weight': 700,
+                    'font-family': "'Noto Sans JP', sans-serif",
+                    opacity: baseOpacity
+                });
+                t2.textContent = charStr[1];
+
+                svg.appendChild(t1);
+                svg.appendChild(t2);
+                svg.appendChild(createBadgeNode(14, 24, '1', STROKE_COLORS[0], 1));
+                svg.appendChild(createBadgeNode(62, 36, '2', STROKE_COLORS[1], 1));
+                container.appendChild(svg);
+                return;
+            }
+
+            // 탁음·반탁음 (예: が, ぱ)
+            const mainText = createSvgEl('text', {
+                x: 50,
+                y: 54,
+                'text-anchor': 'middle',
+                'dominant-baseline': 'central',
+                fill: STROKE_COLORS[0],
+                'font-size': 68,
+                'font-weight': 700,
+                'font-family': "'Noto Sans JP', sans-serif",
+                opacity: baseOpacity
+            });
+            mainText.textContent = charStr;
+
+            svg.appendChild(mainText);
+            svg.appendChild(createBadgeNode(20, 22, '1', STROKE_COLORS[0], 1));
+            svg.appendChild(createBadgeNode(82, 22, '゛', STROKE_COLORS[1], 1));
+            container.appendChild(svg);
+        }
+
+        // =========================================================================
+        // 3. 히라가나 전체 데이터베이스 (청음 46 + 탁음·반탁음 25 + 요음 33 = 104자)
+        // =========================================================================
+        const HIRAGANA_DATA = [
+            // 청음 46자
+            { char: 'あ', romaji: 'a', altRomaji: [], hangul: '아', cat: 'seion', row: '아 (あ행)', col: 0, strokes: 3, guide: '1획 가로 → 2획 세로 → 3획 둥글게 감싸기', wordJp: 'あめ', wordMean: '아메 (비 / 사탕)' },
+            { char: 'い', romaji: 'i', altRomaji: [], hangul: '이', cat: 'seion', row: '아 (あ행)', col: 1, strokes: 2, guide: '1획 왼쪽 꺾어 내리기 → 2획 오른쪽 짧은 획', wordJp: 'いぬ', wordMean: '이누 (강아지)' },
+            { char: 'う', romaji: 'u', altRomaji: [], hangul: '우', cat: 'seion', row: '아 (あ행)', col: 2, strokes: 2, guide: '1획 위의 점 → 2획 크게 둥글려 내리기', wordJp: 'うみ', wordMean: '우미 (바다)' },
+            { char: 'え', romaji: 'e', altRomaji: [], hangul: '에', cat: 'seion', row: '아 (あ행)', col: 3, strokes: 2, guide: '1획 위의 점 → 2획 Z자 모양으로 이어 쓰기', wordJp: 'えき', wordMean: '에키 (역)' },
+            { char: 'お', romaji: 'o', altRomaji: [], hangul: '오', cat: 'seion', row: '아 (あ행)', col: 4, strokes: 3, guide: '1획 가로 → 2획 세로로 감싸기 → 3획 오른쪽 점', wordJp: 'おちゃ', wordMean: '오차 (녹차)' },
+
+            { char: 'か', romaji: 'ka', altRomaji: [], hangul: '카', cat: 'seion', row: '가 (か행)', col: 0, strokes: 3, guide: '1획 꺾어 내리기 → 2획 비스듬히 관통 → 3획 점', wordJp: 'かさ', wordMean: '카사 (우산)' },
+            { char: 'き', romaji: 'ki', altRomaji: [], hangul: '키', cat: 'seion', row: '가 (か행)', col: 1, strokes: 4, guide: '1획 가로 → 2획 가로 → 3획 사선 → 4획 아래 곡선', wordJp: 'きく', wordMean: '키쿠 (듣다 / 국화)' },
+            { char: 'く', romaji: 'ku', altRomaji: [], hangul: '쿠', cat: 'seion', row: '가 (か행)', col: 2, strokes: 1, guide: '1획 한 번에 왼쪽으로 꺾어 내리기', wordJp: 'くつ', wordMean: '쿠츠 (신발)' },
+            { char: 'け', romaji: 'ke', altRomaji: [], hangul: '케', cat: 'seion', row: '가 (か행)', col: 3, strokes: 3, guide: '1획 왼쪽 세로 → 2획 오른쪽 가로 → 3획 세로 꺾기', wordJp: 'けさ', wordMean: '케사 (오늘 아침)' },
+            { char: 'こ', romaji: 'ko', altRomaji: [], hangul: '코', cat: 'seion', row: '가 (か행)', col: 4, strokes: 2, guide: '1획 위쪽 짧은 가로 → 2획 아래쪽 받침 곡선', wordJp: 'こども', wordMean: '코도모 (어린이)' },
+
+            { char: 'さ', romaji: 'sa', altRomaji: [], hangul: '사', cat: 'seion', row: '사 (さ행)', col: 0, strokes: 3, guide: '1획 가로 → 2획 사선 내리기 → 3획 아래 곡선', wordJp: 'さくら', wordMean: '사쿠라 (벚꽃)' },
+            { char: 'し', romaji: 'si', altRomaji: ['shi'], hangul: '시', cat: 'seion', row: '사 (さ행)', col: 1, strokes: 1, guide: '1획 아래로 내려 오른쪽으로 둥글게 올리기', wordJp: 'しろ', wordMean: '시로 (흰색 / 성)' },
+            { char: 'す', romaji: 'su', altRomaji: [], hangul: '스', cat: 'seion', row: '사 (さ행)', col: 2, strokes: 2, guide: '1획 가로 → 2획 세로로 내려 고리 만들고 내리기', wordJp: 'すし', wordMean: '스시 (초밥)' },
+            { char: 'せ', romaji: 'se', altRomaji: [], hangul: '세', cat: 'seion', row: '사 (さ행)', col: 3, strokes: 3, guide: '1획 가로 → 2획 오른쪽 세로 꺾기 → 3획 왼쪽 세로 꺾기', wordJp: 'せかい', wordMean: '세카이 (세계)' },
+            { char: 'そ', romaji: 'so', altRomaji: [], hangul: '소', cat: 'seion', row: '사 (さ행)', col: 4, strokes: 1, guide: '1획 한 획으로 지그재그 후 둥글게 마무리', wordJp: 'そら', wordMean: '소라 (하늘)' },
+
+            { char: 'た', romaji: 'ta', altRomaji: [], hangul: '타', cat: 'seion', row: '다 (た행)', col: 0, strokes: 4, guide: '1획 가로 → 2획 사선 → 3·4획 오른쪽 두 가로획', wordJp: 'たまご', wordMean: '타마고 (달걀)' },
+            { char: 'ち', romaji: 'chi', altRomaji: ['ti'], hangul: '치', cat: 'seion', row: '다 (た행)', col: 1, strokes: 2, guide: '1획 가로 → 2획 내려와서 크게 둥글게 감싸기', wordJp: 'ちず', wordMean: '치즈 (지도)' },
+            { char: 'つ', romaji: 'tsu', altRomaji: ['tu'], hangul: '츠', cat: 'seion', row: '다 (た행)', col: 2, strokes: 1, guide: '1획 왼쪽에서 시작해 크게 둥글려 안으로 감기', wordJp: 'つき', wordMean: '츠키 (달)' },
+            { char: 'て', romaji: 'te', altRomaji: [], hangul: '테', cat: 'seion', row: '다 (た행)', col: 3, strokes: 1, guide: '1획 가로로 긋고 둥글게 안으로 꺾어 내리기', wordJp: 'てがみ', wordMean: '테가미 (편지)' },
+            { char: 'と', romaji: 'to', altRomaji: [], hangul: '토', cat: 'seion', row: '다 (た행)', col: 4, strokes: 2, guide: '1획 짧은 사선 → 2획 둥글게 감싸며 가로로 빼기', wordJp: 'とけい', wordMean: '토케이 (시계)' },
+
+            { char: 'な', romaji: 'na', altRomaji: [], hangul: '나', cat: 'seion', row: '나 (な행)', col: 0, strokes: 4, guide: '1획 가로 → 2획 사선 → 3획 점 → 4획 내려서 매듭', wordJp: 'なつ', wordMean: '나츠 (여름)' },
+            { char: 'に', romaji: 'ni', altRomaji: [], hangul: '니', cat: 'seion', row: '나 (な행)', col: 1, strokes: 3, guide: '1획 왼쪽 세로 → 2·3획 오른쪽 두 가로획', wordJp: 'にく', wordMean: '니쿠 (고기)' },
+            { char: 'ぬ', romaji: 'nu', altRomaji: [], hangul: '누', cat: 'seion', row: '나 (な행)', col: 2, strokes: 2, guide: '1획 사선 내리기 → 2획 크게 돌려 매듭짓기', wordJp: 'ぬの', wordMean: '누노 (천 / 옷감)' },
+            { char: 'ね', romaji: 'ne', altRomaji: [], hangul: '네', cat: 'seion', row: '나 (な행)', col: 3, strokes: 2, guide: '1획 세로 → 2획 지그재그 후 오른쪽 아래 매듭', wordJp: 'ねこ', wordMean: '네코 (고양이)' },
+            { char: 'の', romaji: 'no', altRomaji: [], hangul: '노', cat: 'seion', row: '나 (な행)', col: 4, strokes: 1, guide: '1획 위에서 내려와 크게 한 바퀴 둥글게 감싸기', wordJp: 'のり', wordMean: '노리 (김 / 풀)' },
+
+            { char: 'は', romaji: 'ha', altRomaji: [], hangul: '하', cat: 'seion', row: '하 (は행)', col: 0, strokes: 3, guide: '1획 왼쪽 세로 → 2획 가로 → 3획 내려서 매듭짓기', wordJp: 'はな', wordMean: '하나 (꽃 / 코)' },
+            { char: 'ひ', romaji: 'hi', altRomaji: [], hangul: '히', cat: 'seion', row: '하 (は행)', col: 1, strokes: 1, guide: '1획 한 번에 U자 모양으로 크게 둥글려 내리기', wordJp: 'ひと', wordMean: '히토 (사람)' },
+            { char: 'ふ', romaji: 'hu', altRomaji: ['fu'], hangul: '후', cat: 'seion', row: '하 (は행)', col: 2, strokes: 4, guide: '1획 위 점 → 2획 가운데 꺾기 → 3·4획 양옆 점', wordJp: 'ふゆ', wordMean: '후유 (겨울)' },
+            { char: 'へ', romaji: 'he', altRomaji: [], hangul: '헤', cat: 'seion', row: '하 (は행)', col: 3, strokes: 1, guide: '1획 산 모양으로 올라갔다 길게 내리기', wordJp: 'へや', wordMean: '헤야 (방)' },
+            { char: 'ほ', romaji: 'ho', altRomaji: [], hangul: '호', cat: 'seion', row: '하 (は행)', col: 4, strokes: 4, guide: '1획 왼쪽 세로 → 2·3획 두 가로획 → 4획 매듭', wordJp: 'ほし', wordMean: '호시 (별)' },
+
+            { char: 'ま', romaji: 'ma', altRomaji: [], hangul: '마', cat: 'seion', row: '마 (ま행)', col: 0, strokes: 3, guide: '1획 가로 → 2획 가로 → 3획 세로로 내려 매듭', wordJp: 'まど', wordMean: '마도 (창문)' },
+            { char: 'み', romaji: 'mi', altRomaji: [], hangul: '미', cat: 'seion', row: '마 (ま행)', col: 1, strokes: 2, guide: '1획 가로 후 내려서 매듭 → 2획 오른쪽 사선', wordJp: 'みず', wordMean: '미즈 (물)' },
+            { char: 'む', romaji: 'mu', altRomaji: [], hangul: '무', cat: 'seion', row: '마 (ま행)', col: 2, strokes: 3, guide: '1획 가로 → 2획 세로 매듭 후 올리기 → 3획 점', wordJp: 'むし', wordMean: '무시 (벌레)' },
+            { char: 'め', romaji: 'me', altRomaji: [], hangul: '메', cat: 'seion', row: '마 (ま행)', col: 3, strokes: 2, guide: '1획 왼쪽 사선 → 2획 크게 돌려 둥글게 마무리', wordJp: 'めがね', wordMean: '메가네 (안경)' },
+            { char: 'も', romaji: 'mo', altRomaji: [], hangul: '모', cat: 'seion', row: '마 (ま행)', col: 4, strokes: 3, guide: '1획 세로 낚시바늘 모양 → 2·3획 가로획 두 개', wordJp: 'もも', wordMean: '모모 (복숭아)' },
+
+            { char: 'や', romaji: 'ya', altRomaji: [], hangul: '야', cat: 'seion', row: '야 (や행)', col: 0, strokes: 3, guide: '1획 크게 둥글려 꺾기 → 2획 위 점 → 3획 왼쪽 사선', wordJp: 'やま', wordMean: '야마 (산)' },
+            { char: 'ゆ', romaji: 'yu', altRomaji: [], hangul: '유', cat: 'seion', row: '야 (や행)', col: 2, strokes: 2, guide: '1획 세로로 내려 크게 타원 그리기 → 2획 가운데 사선', wordJp: 'ゆき', wordMean: '유키 (눈)' },
+            { char: 'よ', romaji: 'yo', altRomaji: [], hangul: '요', cat: 'seion', row: '야 (や행)', col: 4, strokes: 2, guide: '1획 짧은 가로 → 2획 세로로 내려 매듭짓기', wordJp: 'よる', wordMean: '요루 (밤)' },
+
+            { char: 'ら', romaji: 'ra', altRomaji: [], hangul: '라', cat: 'seion', row: '라 (ら행)', col: 0, strokes: 2, guide: '1획 위의 점 → 2획 내려와서 크게 둥글려 감싸기', wordJp: 'らいおん', wordMean: '라이온 (사자)' },
+            { char: 'り', romaji: 'ri', altRomaji: [], hangul: '리', cat: 'seion', row: '라 (ら행)', col: 1, strokes: 2, guide: '1획 왼쪽 세로 꺾기 → 2획 오른쪽 긴 세로 곡선', wordJp: 'りんご', wordMean: '링고 (사과)' },
+            { char: 'る', romaji: 'ru', altRomaji: [], hangul: '루', cat: 'seion', row: '라 (ら행)', col: 2, strokes: 1, guide: '1획 지그재그 후 끝에 작은 고리 만들기', wordJp: 'るす', wordMean: '루스 (부재중)' },
+            { char: 'れ', romaji: 're', altRomaji: [], hangul: '레', cat: 'seion', row: '라 (ら행)', col: 3, strokes: 2, guide: '1획 세로 → 2획 지그재그 후 오른쪽 아래로 뻗기', wordJp: 'れきし', wordMean: '레키시 (역사)' },
+            { char: 'ろ', romaji: 'ro', altRomaji: [], hangul: '로', cat: 'seion', row: '라 (ら행)', col: 4, strokes: 1, guide: '1획 る와 같지만 끝에 고리 없이 둥글게 마무리', wordJp: 'ろく', wordMean: '로쿠 (숫자 6)' },
+
+            { char: 'わ', romaji: 'wa', altRomaji: [], hangul: '와', cat: 'seion', row: '와 (わ행)', col: 0, strokes: 2, guide: '1획 세로 → 2획 지그재그 후 크게 둥글려 마무리', wordJp: 'わたし', wordMean: '와타시 (나 / 저)' },
+            { char: 'を', romaji: 'wo', altRomaji: ['o'], hangul: '오(워)', cat: 'seion', row: '와 (わ행)', col: 4, strokes: 3, guide: '1획 가로 → 2획 내려서 꺾기 → 3획 아래 곡선', wordJp: 'ほんをよむ', wordMean: '혼오 요무 (책을 읽다)' },
+            { char: 'ん', romaji: 'n~', altRomaji: ['n', 'nn'], hangul: '응', cat: 'seion', row: '응 (ん)', col: 0, strokes: 1, guide: '1획 비스듬히 내려왔다 올라가며 오른쪽으로 빼기', wordJp: 'ほん', wordMean: '혼 (책)' },
+
+            // 탁음·반탁음 25자
+            { char: 'が', romaji: 'ga', altRomaji: [], hangul: '가', cat: 'dakuon', row: 'が행', col: 0, strokes: 5, guide: 'か + 오른쪽 위 탁점(゛)', wordJp: 'がっこう', wordMean: '각코 (학교)' },
+            { char: 'ぎ', romaji: 'gi', altRomaji: [], hangul: '기', cat: 'dakuon', row: 'が행', col: 1, strokes: 6, guide: 'き + 오른쪽 위 탁점(゛)', wordJp: 'ぎんこう', wordMean: '긴코 (은행)' },
+            { char: 'ぐ', romaji: 'gu', altRomaji: [], hangul: '구', cat: 'dakuon', row: 'が행', col: 2, strokes: 3, guide: 'く + 오른쪽 위 탁점(゛)', wordJp: 'ぐんて', wordMean: '군테 (면장갑)' },
+            { char: 'げ', romaji: 'ge', altRomaji: [], hangul: '게', cat: 'dakuon', row: 'が행', col: 3, strokes: 5, guide: 'け + 오른쪽 위 탁점(゛)', wordJp: 'げんき', wordMean: '겐키 (건강 / 활기)' },
+            { char: 'ご', romaji: 'go', altRomaji: [], hangul: '고', cat: 'dakuon', row: 'が행', col: 4, strokes: 4, guide: 'こ + 오른쪽 위 탁점(゛)', wordJp: 'ごはん', wordMean: '고한 (밥)' },
+
+            { char: 'ざ', romaji: 'za', altRomaji: [], hangul: '자', cat: 'dakuon', row: 'ざ행', col: 0, strokes: 5, guide: 'さ + 오른쪽 위 탁점(゛)', wordJp: 'ざっし', wordMean: '잣시 (잡지)' },
+            { char: 'じ', romaji: 'ji', altRomaji: ['zi'], hangul: '지', cat: 'dakuon', row: 'ざ행', col: 1, strokes: 3, guide: 'し + 오른쪽 위 탁점(゛)', wordJp: 'じかん', wordMean: '지칸 (시간)' },
+            { char: 'ず', romaji: 'zu', altRomaji: [], hangul: '즈', cat: 'dakuon', row: 'ざ행', col: 2, strokes: 4, guide: 'す + 오른쪽 위 탁점(゛)', wordJp: 'ちず', wordMean: '치즈 (지도)' },
+            { char: 'ぜ', romaji: 'ze', altRomaji: [], hangul: '제', cat: 'dakuon', row: 'ざ행', col: 3, strokes: 5, guide: 'せ + 오른쪽 위 탁점(゛)', wordJp: 'かぜ', wordMean: '카제 (바람 / 감기)' },
+            { char: 'ぞ', romaji: 'zo', altRomaji: [], hangul: '조', cat: 'dakuon', row: 'ざ행', col: 4, strokes: 3, guide: 'そ + 오른쪽 위 탁점(゛)', wordJp: 'ぞう', wordMean: '조 (코끼리)' },
+
+            { char: 'だ', romaji: 'da', altRomaji: [], hangul: '다', cat: 'dakuon', row: 'だ행', col: 0, strokes: 6, guide: 'た + 오른쪽 위 탁점(゛)', wordJp: 'だいがく', wordMean: '다이가쿠 (대학교)' },
+            { char: 'ぢ', romaji: 'ji', altRomaji: ['di'], hangul: '지', cat: 'dakuon', row: 'だ행', col: 1, strokes: 4, guide: 'ち + 오른쪽 위 탁점(゛)', wordJp: 'はなぢ', wordMean: '하나지 (코피)' },
+            { char: 'づ', romaji: 'zu', altRomaji: ['du'], hangul: '즈', cat: 'dakuon', row: 'だ행', col: 2, strokes: 3, guide: 'つ + 오른쪽 위 탁점(゛)', wordJp: 'つづく', wordMean: '츠즈쿠 (계속되다)' },
+            { char: 'で', romaji: 'de', altRomaji: [], hangul: '데', cat: 'dakuon', row: 'だ행', col: 3, strokes: 3, guide: 'て + 오른쪽 위 탁점(゛)', wordJp: 'でんしゃ', wordMean: '덴샤 (전철)' },
+            { char: 'ど', romaji: 'do', altRomaji: [], hangul: '도', cat: 'dakuon', row: 'だ행', col: 4, strokes: 4, guide: 'と + 오른쪽 위 탁점(゛)', wordJp: 'どあ', wordMean: '도아 (문)' },
+
+            { char: 'ば', romaji: 'ba', altRomaji: [], hangul: '바', cat: 'dakuon', row: 'ば행', col: 0, strokes: 5, guide: 'は + 오른쪽 위 탁점(゛)', wordJp: 'ばなな', wordMean: '바나나' },
+            { char: 'び', romaji: 'bi', altRomaji: [], hangul: '비', cat: 'dakuon', row: 'ば행', col: 1, strokes: 3, guide: 'ひ + 오른쪽 위 탁점(゛)', wordJp: 'びょういん', wordMean: '뵤인 (병원)' },
+            { char: 'ぶ', romaji: 'bu', altRomaji: [], hangul: '부', cat: 'dakuon', row: 'ば행', col: 2, strokes: 6, guide: 'ふ + 오른쪽 위 탁점(゛)', wordJp: 'ぶた', wordMean: '부타 (돼지)' },
+            { char: 'べ', romaji: 'be', altRomaji: [], hangul: '베', cat: 'dakuon', row: 'ば행', col: 3, strokes: 3, guide: 'へ + 오른쪽 위 탁점(゛)', wordJp: 'べんきょう', wordMean: '벤쿄 (공부)' },
+            { char: 'ぼ', romaji: 'bo', altRomaji: [], hangul: '보', cat: 'dakuon', row: 'ば행', col: 4, strokes: 6, guide: 'ほ + 오른쪽 위 탁점(゛)', wordJp: 'ぼうし', wordMean: '보시 (모자)' },
+
+            { char: 'ぱ', romaji: 'pa', altRomaji: [], hangul: '파', cat: 'dakuon', row: 'ぱ행', col: 0, strokes: 4, guide: 'は + 오른쪽 위 반탁점(゜)', wordJp: 'ぱん', wordMean: '판 (빵)' },
+            { char: 'ぴ', romaji: 'pi', altRomaji: [], hangul: '피', cat: 'dakuon', row: 'ぱ행', col: 1, strokes: 2, guide: 'ひ + 오른쪽 위 반탁점(゜)', wordJp: 'ぴあの', wordMean: '피아노' },
+            { char: 'ぷ', romaji: 'pu', altRomaji: [], hangul: '푸', cat: 'dakuon', row: 'ぱ행', col: 2, strokes: 5, guide: 'ふ + 오른쪽 위 반탁점(゜)', wordJp: 'ぷーる', wordMean: '푸루 (수영장)' },
+            { char: 'ぺ', romaji: 'pe', altRomaji: [], hangul: '페', cat: 'dakuon', row: 'ぱ행', col: 3, strokes: 2, guide: 'へ + 오른쪽 위 반탁점(゜)', wordJp: 'ぺん', wordMean: '펜' },
+            { char: 'ぽ', romaji: 'po', altRomaji: [], hangul: '포', cat: 'dakuon', row: 'ぱ행', col: 4, strokes: 5, guide: 'ほ + 오른쪽 위 반탁점(゜)', wordJp: 'ぽけっと', wordMean: '포켓토 (주머니)' },
+
+            // 요음 33자
+            { char: 'きゃ', romaji: 'kya', altRomaji: [], hangul: '캬', cat: 'yoon', row: 'きゃ행', col: 0, strokes: 7, guide: 'き + 작은 ゃ', wordJp: 'きゃく', wordMean: '캬쿠 (손님)' },
+            { char: 'きゅ', romaji: 'kyu', altRomaji: [], hangul: '큐', cat: 'yoon', row: 'きゃ행', col: 1, strokes: 6, guide: 'き + 작은 ゅ', wordJp: 'きゅうり', wordMean: '큐리 (오이)' },
+            { char: 'きょ', romaji: 'kyo', altRomaji: [], hangul: '쿄', cat: 'yoon', row: 'きゃ행', col: 2, strokes: 6, guide: 'き + 작은 ょ', wordJp: 'きょう', wordMean: '쿄 (오늘)' },
+
+            { char: 'しゃ', romaji: 'sha', altRomaji: ['sya'], hangul: '샤', cat: 'yoon', row: 'しゃ행', col: 0, strokes: 4, guide: 'し + 작은 ゃ', wordJp: 'しゃしん', wordMean: '샤신 (사진)' },
+            { char: 'しゅ', romaji: 'shu', altRomaji: ['syu'], hangul: '슈', cat: 'yoon', row: 'しゃ행', col: 1, strokes: 3, guide: 'し + 작은 ゅ', wordJp: 'しゅくだい', wordMean: '슈쿠다이 (숙제)' },
+            { char: 'しょ', romaji: 'sho', altRomaji: ['syo'], hangul: '쇼', cat: 'yoon', row: 'しゃ행', col: 2, strokes: 3, guide: 'し + 작은 ょ', wordJp: 'しょうゆ', wordMean: '쇼유 (간장)' },
+
+            { char: 'ちゃ', romaji: 'cha', altRomaji: ['tya'], hangul: '차', cat: 'yoon', row: 'ちゃ행', col: 0, strokes: 5, guide: 'ち + 작은 ゃ', wordJp: 'おちゃ', wordMean: '오차 (녹차)' },
+            { char: 'ちゅ', romaji: 'chu', altRomaji: ['tyu'], hangul: '추', cat: 'yoon', row: 'ちゃ행', col: 1, strokes: 4, guide: 'ち + 작은 ゅ', wordJp: 'ちゅうごく', wordMean: '추고쿠 (중국)' },
+            { char: 'ちょ', romaji: 'cho', altRomaji: ['tyo'], hangul: '초', cat: 'yoon', row: 'ちゃ행', col: 2, strokes: 4, guide: 'ち + 작은 ょ', wordJp: 'ちょうちょ', wordMean: '초초 (나비)' },
+
+            { char: 'にゃ', romaji: 'nya', altRomaji: [], hangul: '냐', cat: 'yoon', row: 'にゃ행', col: 0, strokes: 6, guide: 'に + 작은 ゃ', wordJp: 'にゃんこ', wordMean: '냥코 (야옹이)' },
+            { char: 'にゅ', romaji: 'nyu', altRomaji: [], hangul: '뉴', cat: 'yoon', row: 'にゃ행', col: 1, strokes: 5, guide: 'に + 작은 ゅ', wordJp: 'ぎゅうにゅう', wordMean: '규뉴 (우유)' },
+            { char: 'にょ', romaji: 'nyo', altRomaji: [], hangul: '뇨', cat: 'yoon', row: 'にゃ행', col: 2, strokes: 5, guide: 'に + 작은 ょ', wordJp: 'にょうぼう', wordMean: '뇨보 (아내)' },
+
+            { char: 'ひゃ', romaji: 'hya', altRomaji: [], hangul: '햐', cat: 'yoon', row: 'ひゃ행', col: 0, strokes: 4, guide: 'ひ + 작은 ゃ', wordJp: 'ひゃく', wordMean: '햐쿠 (숫자 100)' },
+            { char: 'ひゅ', romaji: 'hyu', altRomaji: [], hangul: '휴', cat: 'yoon', row: 'ひゃ행', col: 1, strokes: 3, guide: 'ひ + 작은 ゅ', wordJp: 'ひゅうが', wordMean: '휴가 (양지)' },
+            { char: 'ひょ', romaji: 'hyo', altRomaji: [], hangul: '효', cat: 'yoon', row: 'ひゃ행', col: 2, strokes: 3, guide: 'ひ + 작은 ょ', wordJp: 'ひょう', wordMean: '효 (표범 / 우박)' },
+
+            { char: 'みゃ', romaji: 'mya', altRomaji: [], hangul: '먀', cat: 'yoon', row: 'みゃ행', col: 0, strokes: 5, guide: 'み + 작은 ゃ', wordJp: 'みゃく', wordMean: '먀쿠 (맥박)' },
+            { char: 'みゅ', romaji: 'myu', altRomaji: [], hangul: '뮤', cat: 'yoon', row: 'みゃ행', col: 1, strokes: 4, guide: 'み + 작은 ゅ', wordJp: 'みゅーじっく', wordMean: '뮤직쿠 (음악)' },
+            { char: 'みょ', romaji: 'myo', altRomaji: [], hangul: '묘', cat: 'yoon', row: 'みゃ행', col: 2, strokes: 4, guide: 'み + 작은 ょ', wordJp: 'みょうじ', wordMean: '묘지 (성씨)' },
+
+            { char: 'りゃ', romaji: 'rya', altRomaji: [], hangul: '랴', cat: 'yoon', row: 'りゃ행', col: 0, strokes: 5, guide: 'り + 작은 ゃ', wordJp: 'りゃくご', wordMean: '랴쿠고 (약어)' },
+            { char: 'りゅ', romaji: 'ryu', altRomaji: [], hangul: '류', cat: 'yoon', row: 'りゃ행', col: 1, strokes: 4, guide: 'り + 작은 ゅ', wordJp: 'りゅう', wordMean: '류 (용)' },
+            { char: 'りょ', romaji: 'ryo', altRomaji: [], hangul: '료', cat: 'yoon', row: 'りゃ행', col: 2, strokes: 4, guide: 'り + 작은 ょ', wordJp: 'りょこう', wordMean: '료코 (여행)' },
+
+            { char: 'ぎゃ', romaji: 'gya', altRomaji: [], hangul: '갸', cat: 'yoon', row: 'ぎゃ행', col: 0, strokes: 9, guide: 'ぎ + 작은 ゃ', wordJp: 'ぎゃく', wordMean: '갸쿠 (반대)' },
+            { char: 'ぎゅ', romaji: 'gyu', altRomaji: [], hangul: '규', cat: 'yoon', row: 'ぎゃ행', col: 1, strokes: 8, guide: 'ぎ + 작은 ゅ', wordJp: 'ぎゅうにく', wordMean: '규니쿠 (소고기)' },
+            { char: 'ぎょ', romaji: 'gyo', altRomaji: [], hangul: '교', cat: 'yoon', row: 'ぎゃ행', col: 2, strokes: 8, guide: 'ぎ + 작은 ょ', wordJp: 'ぎょうざ', wordMean: '교자 (만두)' },
+
+            { char: 'じゃ', romaji: 'ja', altRomaji: ['zya'], hangul: '자', cat: 'yoon', row: 'じゃ행', col: 0, strokes: 6, guide: 'じ + 작은 ゃ', wordJp: 'じゃがいも', wordMean: '자가이모 (감자)' },
+            { char: 'じゅ', romaji: 'ju', altRomaji: ['zyu'], hangul: '주', cat: 'yoon', row: 'じゃ행', col: 1, strokes: 5, guide: 'じ + 작은 ゅ', wordJp: 'じゅうす', wordMean: '주스' },
+            { char: 'じょ', romaji: 'jo', altRomaji: ['zyo'], hangul: '조', cat: 'yoon', row: 'じゃ행', col: 2, strokes: 5, guide: 'じ + 작은 ょ', wordJp: 'じょうず', wordMean: '조즈 (능숙함)' },
+
+            { char: 'びゃ', romaji: 'bya', altRomaji: [], hangul: '뱌', cat: 'yoon', row: 'びゃ행', col: 0, strokes: 6, guide: 'び + 작은 ゃ', wordJp: 'さんびゃく', wordMean: '산뱌쿠 (300)' },
+            { char: 'びゅ', romaji: 'byu', altRomaji: [], hangul: '뷰', cat: 'yoon', row: 'びゃ행', col: 1, strokes: 5, guide: 'び + 작은 ゅ', wordJp: 'びゅう', wordMean: '뷰 (경치)' },
+            { char: 'びょ', romaji: 'byo', altRomaji: [], hangul: '뵤', cat: 'yoon', row: 'びゃ행', col: 2, strokes: 5, guide: 'び + 작은 ょ', wordJp: 'びょうき', wordMean: '뵤키 (질병)' },
+
+            { char: 'ぴゃ', romaji: 'pya', altRomaji: [], hangul: '퍄', cat: 'yoon', row: 'ぴゃ행', col: 0, strokes: 5, guide: 'ぴ + 작은 ゃ', wordJp: 'ろっぴゃく', wordMean: '롯퍄쿠 (600)' },
+            { char: 'ぴゅ', romaji: 'pyu', altRomaji: [], hangul: '퓨', cat: 'yoon', row: 'ぴゃ행', col: 1, strokes: 4, guide: 'ぴ + 작은 ゅ', wordJp: 'ぴゅあ', wordMean: '퓨어 (순수함)' },
+            { char: 'ぴょ', romaji: 'pyo', altRomaji: [], hangul: '표', cat: 'yoon', row: 'ぴゃ행', col: 2, strokes: 4, guide: 'ぴ + 작은 ょ', wordJp: 'はっぴょう', wordMean: '핫표 (발표)' }
+        ];
+
+        // =========================================================================
+        // 4. 전역 애플리케이션 상태 관리
+        // =========================================================================
+        const state = {
+            mode: 'chart',
+            chartCategory: 'seion',
+            memorizedChars: new Set(),
+            wrongChars: new Set(),
+            selectedModalItem: null,
+
+            // 플래시카드 상태
+            fcList: [],
+            fcIndex: 0,
+            fcFlipped: false,
+
+            // 퀴즈 상태
+            quizType: 'hira_to_pron',
+            selectedQuizRows: new Set(['아 (あ행)', '가 (か행)', '사 (さ행)', '다 (た행)', '나 (な행)']),
+            quizQuestions: [],
+            quizCurrentIdx: 0,
+            quizScore: 0,
+            quizAnswered: false,
+
+            // 쓰기 연습 상태
+            writingIndex: 0,
+            isDrawing: false,
+            lastX: 0,
+            lastY: 0
+        };
+
+        // =========================================================================
+        // 5. 조용하고 우아한 오디오 재생 (빨간 에러 팝업 완전 제거)
+        // =========================================================================
+        let audioCtx = null;
+        function playSoftChimeFallback() {
+            try {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) return;
+                if (!audioCtx) audioCtx = new AudioContextClass();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(587.33, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.12);
+                gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.18);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.18);
+            } catch (e) {
+                // 무음 처리
+            }
+        }
+
+        function speakJapanese(text, triggerBtn = null) {
+            if (triggerBtn) {
+                triggerBtn.classList.add('ring-2', 'ring-indigoJp/50', 'scale-95');
+                setTimeout(() => {
+                    triggerBtn.classList.remove('ring-2', 'ring-indigoJp/50', 'scale-95');
+                }, 240);
+            }
+
+            try {
+                if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+                    playSoftChimeFallback();
+                    return;
+                }
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'ja-JP';
+                utterance.rate = 0.88;
+                utterance.pitch = 1.0;
+                utterance.onerror = () => {
+                    playSoftChimeFallback();
+                };
+
+                const voices = window.speechSynthesis.getVoices();
+                if (voices && voices.length > 0) {
+                    const jpVoice = voices.find(v => v.lang && (v.lang.includes('ja') || v.lang.includes('JP')));
+                    if (jpVoice) utterance.voice = jpVoice;
+                }
+                window.speechSynthesis.speak(utterance);
+            } catch (err) {
+                playSoftChimeFallback();
+            }
+        }
+
+        if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+            try {
+                window.speechSynthesis.onvoiceschanged = () => {
+                    window.speechSynthesis.getVoices();
+                };
+            } catch (e) {}
+        }
+
+        let toastTimeout = null;
+        function showToast(message) {
+            const toast = document.getElementById('toast-notification');
+            if (!toast) return;
+            toast.textContent = message;
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-4');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 2200);
+        }
+
+        // =========================================================================
+        // 6. 진행률 및 내비게이션 전환
+        // =========================================================================
+        function updateGlobalProgress() {
+            const total = HIRAGANA_DATA.length;
+            const count = state.memorizedChars.size;
+            const pct = Math.round((count / total) * 100);
+            document.getElementById('header-progress-text').textContent = `${count} / ${total}`;
+            document.getElementById('header-progress-bar').style.width = `${pct}%`;
+
+            const wrongBtn = document.getElementById('btn-wrong-note-quiz');
+            const wrongCountEl = document.getElementById('wrong-note-count');
+            if (wrongBtn && wrongCountEl) {
+                wrongCountEl.textContent = state.wrongChars.size;
+                if (state.wrongChars.size > 0) {
+                    wrongBtn.classList.remove('hidden');
+                } else {
+                    wrongBtn.classList.add('hidden');
+                }
+            }
+        }
+
+        function switchMode(newMode) {
+            state.mode = newMode;
+            ['chart', 'flashcard', 'quiz', 'writing'].forEach(m => {
+                const sec = document.getElementById(`mode-${m}`);
+                const btn = document.getElementById(`nav-${m}`);
+                if (m === newMode) {
+                    sec.classList.remove('hidden');
+                    btn.className = 'nav-tab-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white text-indigoJp shadow-sm';
+                } else {
+                    sec.classList.add('hidden');
+                    btn.className = 'nav-tab-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold text-muted hover:text-sumi transition-all';
+                }
+            });
+
+            if (newMode === 'chart') renderChart();
+            if (newMode === 'flashcard') resetFlashcards();
+            if (newMode === 'writing') {
+                setTimeout(() => {
+                    resizeWritingCanvas();
+                    updateWritingCharUI();
+                }, 40);
+            }
+        }
+
+        // =========================================================================
+        // 7. MODE 1: 문자표 (DOM API 기반 렌더링)
+        // =========================================================================
+        function setChartCategory(cat) {
+            state.chartCategory = cat;
+            ['seion', 'dakuon', 'yoon'].forEach(c => {
+                const btn = document.getElementById(`cat-${c}`);
+                if (c === cat) {
+                    btn.className = 'cat-btn flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-indigoJp text-white shadow-sm transition-all';
+                } else {
+                    btn.className = 'cat-btn flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-muted hover:text-sumi transition-all';
+                }
+            });
+            renderChart();
+        }
+
+        function renderChart() {
+            const container = document.getElementById('chart-grid-container');
+            container.innerHTML = '';
+
+            const items = HIRAGANA_DATA.filter(d => d.cat === state.chartCategory);
+            const rowsMap = new Map();
+            items.forEach(item => {
+                if (!rowsMap.has(item.row)) rowsMap.set(item.row, []);
+                rowsMap.get(item.row).push(item);
+            });
+
+            const colCount = state.chartCategory === 'yoon' ? 3 : 5;
+            const colHeaders = state.chartCategory === 'yoon'
+                ? ['ゃ (ya)', 'ゅ (yu)', 'ょ (yo)']
+                : ['a', 'i', 'u', 'e', 'o'];
+
+            // 상단 열 헤더
+            const headerRow = document.createElement('div');
+            headerRow.className = 'grid grid-cols-[54px_1fr] sm:grid-cols-[72px_1fr] gap-2 sm:gap-3 mb-3 pb-2.5 border-b border-stone-200 items-center';
+
+            const cornerBadge = document.createElement('div');
+            cornerBadge.className = 'text-[11px] sm:text-xs font-bold text-center text-vermilion bg-vermilion/10 py-1.5 px-1 rounded-xl';
+            cornerBadge.textContent = '행 \\ 단';
+            headerRow.appendChild(cornerBadge);
+
+            const colsWrap = document.createElement('div');
+            colsWrap.className = `grid grid-cols-${colCount} gap-2 sm:gap-3 text-center`;
+            colHeaders.forEach(h => {
+                const colEl = document.createElement('div');
+                colEl.className = 'text-xs sm:text-sm font-extrabold text-indigoJp bg-emerald-50/90 border border-emerald-200/80 py-1 rounded-xl';
+                colEl.textContent = h;
+                colsWrap.appendChild(colEl);
+            });
+            headerRow.appendChild(colsWrap);
+            container.appendChild(headerRow);
+
+            // 행별 그리드
+            const bodyWrap = document.createElement('div');
+            bodyWrap.className = 'space-y-2.5';
+
+            rowsMap.forEach((rowItems, rowName) => {
+                const rowDiv = document.createElement('div');
+                rowDiv.className = 'grid grid-cols-[54px_1fr] sm:grid-cols-[72px_1fr] gap-2 sm:gap-3 items-stretch';
+
+                const rowLabelBox = document.createElement('div');
+                rowLabelBox.className = 'flex flex-col items-center justify-center bg-amber-50/95 border border-amber-200/80 rounded-2xl px-1 py-2 text-center';
+
+                const mainLabel = document.createElement('span');
+                mainLabel.className = 'text-xs sm:text-sm font-extrabold text-sumi';
+                mainLabel.textContent = rowName.split(' ')[0];
+                rowLabelBox.appendChild(mainLabel);
+
+                if (rowName.includes('(')) {
+                    const subLabel = document.createElement('span');
+                    subLabel.className = 'text-[10px] text-muted font-jp mt-0.5';
+                    subLabel.textContent = rowName.split('(')[1].replace(')', '');
+                    rowLabelBox.appendChild(subLabel);
+                }
+                rowDiv.appendChild(rowLabelBox);
+
+                const cellsGrid = document.createElement('div');
+                cellsGrid.className = `grid grid-cols-${colCount} gap-2 sm:gap-3`;
+
+                for (let c = 0; c < colCount; c++) {
+                    const cellItem = rowItems.find(item => item.col === c);
+                    if (cellItem) {
+                        const isMem = state.memorizedChars.has(cellItem.char);
+                        const btn = document.createElement('button');
+                        btn.className = `relative group flex flex-col items-center justify-center p-2 sm:p-3.5 rounded-2xl border ${isMem ? 'border-emerald-400 bg-emerald-50/40' : 'border-stone-200/90 bg-washi/60 hover:bg-washiDark'} transition-all active:scale-95`;
+                        btn.onclick = () => openCharModal(cellItem.char);
+
+                        if (isMem) {
+                            const dot = document.createElement('span');
+                            dot.className = 'absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-500';
+                            btn.appendChild(dot);
+                        }
+
+                        const charSpan = document.createElement('span');
+                        charSpan.className = 'font-jp text-2xl sm:text-4xl font-bold text-sumi group-hover:text-indigoJp transition-colors';
+                        charSpan.textContent = cellItem.char;
+                        btn.appendChild(charSpan);
+
+                        const pronWrap = document.createElement('div');
+                        pronWrap.className = 'flex flex-col sm:flex-row items-center sm:gap-1 mt-1';
+
+                        const hangulSpan = document.createElement('span');
+                        hangulSpan.className = 'text-xs sm:text-sm font-bold text-vermilion leading-tight';
+                        hangulSpan.textContent = cellItem.hangul;
+
+                        const romajiSpan = document.createElement('span');
+                        romajiSpan.className = 'text-[10px] sm:text-xs text-muted font-semibold leading-tight';
+                        romajiSpan.textContent = cellItem.romaji;
+
+                        pronWrap.appendChild(hangulSpan);
+                        pronWrap.appendChild(romajiSpan);
+                        btn.appendChild(pronWrap);
+                        cellsGrid.appendChild(btn);
+                    } else {
+                        const emptyCell = document.createElement('div');
+                        emptyCell.className = 'p-2 sm:p-3.5 rounded-2xl bg-stone-50/50 border border-dashed border-stone-200/50';
+                        cellsGrid.appendChild(emptyCell);
+                    }
+                }
+
+                rowDiv.appendChild(cellsGrid);
+                bodyWrap.appendChild(rowDiv);
+            });
+
+            container.appendChild(bodyWrap);
+        }
+
+        // 문자 상세 모달 제어
+        function openCharModal(charStr) {
+            const item = HIRAGANA_DATA.find(d => d.char === charStr);
+            if (!item) return;
+            state.selectedModalItem = item;
+
+            speakJapanese(item.char);
+
+            const catNames = { seion: '청음', dakuon: '탁음·반탁음', yoon: '요음' };
+            document.getElementById('modal-category-badge').textContent = `${catNames[item.cat]} · ${item.row}`;
+
+            const svgBox = document.getElementById('modal-stroke-svg-box');
+            renderStrokeOrderSVG(svgBox, item.char, 'w-36 h-36', false, null);
+
+            document.getElementById('modal-hangul').textContent = item.hangul;
+            document.getElementById('modal-romaji').textContent = item.romaji;
+            document.getElementById('modal-stroke-guide').textContent = `총 ${item.strokes}획: ${item.guide}`;
+            document.getElementById('modal-word-jp').textContent = item.wordJp;
+            document.getElementById('modal-word-meaning').textContent = item.wordMean;
+
+            updateModalMemorizeBtn();
+            document.getElementById('char-detail-modal').classList.remove('hidden');
+        }
+
+        function closeCharModal() {
+            document.getElementById('char-detail-modal').classList.add('hidden');
+        }
+
+        function speakModalChar(btn) {
+            if (state.selectedModalItem) speakJapanese(state.selectedModalItem.char, btn);
+        }
+
+        function speakModalWord(btn) {
+            if (state.selectedModalItem) speakJapanese(state.selectedModalItem.wordJp, btn);
+        }
+
+        function updateModalMemorizeBtn() {
+            if (!state.selectedModalItem) return;
+            const btn = document.getElementById('modal-memorize-btn');
+            const isMem = state.memorizedChars.has(state.selectedModalItem.char);
+            if (isMem) {
+                btn.textContent = '✅ 암기 완료됨 (해제)';
+                btn.className = 'py-2.5 px-3 rounded-xl font-bold text-xs transition-all bg-emerald-600 text-white';
+            } else {
+                btn.textContent = '⬜ 암기 완료 표시';
+                btn.className = 'py-2.5 px-3 rounded-xl font-bold text-xs transition-all bg-emerald-50 text-emerald-700 border border-emerald-200';
+            }
+        }
+
+        function toggleModalMemorized() {
+            if (!state.selectedModalItem) return;
+            const ch = state.selectedModalItem.char;
+            if (state.memorizedChars.has(ch)) {
+                state.memorizedChars.delete(ch);
+                showToast('암기 완료 표시를 해제했습니다.');
+            } else {
+                state.memorizedChars.add(ch);
+                showToast(`'${ch}' 암기 완료!`);
+            }
+            updateModalMemorizeBtn();
+            updateGlobalProgress();
+            renderChart();
+        }
+
+        function goToWritingFromModal() {
+            if (!state.selectedModalItem) return;
+            const idx = HIRAGANA_DATA.findIndex(d => d.char === state.selectedModalItem.char);
+            closeCharModal();
+            if (idx >= 0) {
+                state.writingIndex = idx;
+                switchMode('writing');
+            }
+        }
+
+        // =========================================================================
+        // 8. MODE 2: 플래시카드 (3D 플립 & 컬러 획순 힌트 토글)
+        // =========================================================================
+        function resetFlashcards() {
+            const filter = document.getElementById('fc-filter-select').value;
+            if (filter === 'all') {
+                state.fcList = [...HIRAGANA_DATA];
+            } else if (filter === 'unmemorized') {
+                const unmem = HIRAGANA_DATA.filter(d => !state.memorizedChars.has(d.char));
+                state.fcList = unmem.length > 0 ? unmem : [...HIRAGANA_DATA];
+            } else {
+                state.fcList = HIRAGANA_DATA.filter(d => d.cat === filter);
+            }
+            state.fcIndex = 0;
+            state.fcFlipped = false;
+            renderFlashcard();
+        }
+
+        function renderFlashcard() {
+            if (state.fcList.length === 0) return;
+            const item = state.fcList[state.fcIndex];
+            const cardInner = document.getElementById('fc-card-inner');
+            if (state.fcFlipped) {
+                cardInner.classList.add('rotate-y-180');
+            } else {
+                cardInner.classList.remove('rotate-y-180');
+            }
+
+            const catNames = { seion: '청음', dakuon: '탁음·반탁음', yoon: '요음' };
+            document.getElementById('fc-counter').textContent = `${state.fcIndex + 1} / ${state.fcList.length}`;
+            document.getElementById('fc-front-badge').textContent = `${catNames[item.cat]} · ${item.row}`;
+
+            const frontVisual = document.getElementById('fc-front-visual');
+            const showStrokeHint = document.getElementById('fc-stroke-hint-toggle').checked;
+            if (showStrokeHint) {
+                renderStrokeOrderSVG(frontVisual, item.char, 'w-40 h-40', false, null);
+            } else {
+                frontVisual.innerHTML = '';
+                const span = document.createElement('span');
+                span.className = 'font-jp text-8xl font-bold text-sumi';
+                span.textContent = item.char;
+                frontVisual.appendChild(span);
+            }
+
+            document.getElementById('fc-back-char').textContent = item.char;
+            document.getElementById('fc-back-hangul').textContent = item.hangul;
+            document.getElementById('fc-back-romaji').textContent = item.romaji;
+            document.getElementById('fc-back-guide').textContent = `총 ${item.strokes}획 · ${item.guide}`;
+            document.getElementById('fc-back-word-jp').textContent = item.wordJp;
+            document.getElementById('fc-back-word-mean').textContent = item.wordMean;
+        }
+
+        function flipFlashcard() {
+            state.fcFlipped = !state.fcFlipped;
+            renderFlashcard();
+            if (state.fcFlipped && state.fcList[state.fcIndex]) {
+                speakJapanese(state.fcList[state.fcIndex].char);
+            }
+        }
+
+        function prevFlashcard() {
+            state.fcIndex = (state.fcIndex - 1 + state.fcList.length) % state.fcList.length;
+            state.fcFlipped = false;
+            renderFlashcard();
+        }
+
+        function nextFlashcard() {
+            state.fcIndex = (state.fcIndex + 1) % state.fcList.length;
+            state.fcFlipped = false;
+            renderFlashcard();
+        }
+
+        function markFlashcard(memorized) {
+            const item = state.fcList[state.fcIndex];
+            if (!item) return;
+            if (memorized) {
+                state.memorizedChars.add(item.char);
+                showToast(`'${item.char}' 외웠음 표시 완료!`);
+            } else {
+                state.memorizedChars.delete(item.char);
+                showToast(`'${item.char}' 다시 학습 목록에 유지합니다.`);
+            }
+            updateGlobalProgress();
+            nextFlashcard();
+        }
+
+        function speakFlashcardChar(btn) {
+            const item = state.fcList[state.fcIndex];
+            if (item) speakJapanese(item.char, btn);
+        }
+
+        function speakFlashcardWord(btn) {
+            const item = state.fcList[state.fcIndex];
+            if (item) speakJapanese(item.wordJp, btn);
+        }
+
+        // =========================================================================
+        // 9. MODE 3: 퀴즈 (객관식 2종 + 로마자 타이핑 + 행별 선택 + 오답 노트)
+        // =========================================================================
+        function initQuizSetup() {
+            const box = document.getElementById('quiz-row-checkboxes');
+            box.innerHTML = '';
+            const uniqueRows = [...new Set(HIRAGANA_DATA.map(d => d.row))];
+
+            uniqueRows.forEach(row => {
+                const label = document.createElement('label');
+                label.className = 'flex items-center gap-2 p-2 rounded-xl bg-washi border border-stone-200/80 text-xs font-semibold text-sumi cursor-pointer select-none';
+
+                const cb = document.createElement('input');
+                cb.type = 'checkbox';
+                cb.className = 'accent-indigoJp rounded';
+                cb.checked = state.selectedQuizRows.has(row);
+                cb.onchange = () => {
+                    if (cb.checked) state.selectedQuizRows.add(row);
+                    else state.selectedQuizRows.delete(row);
+                };
+
+                const txt = document.createElement('span');
+                txt.textContent = row;
+
+                label.appendChild(cb);
+                label.appendChild(txt);
+                box.appendChild(label);
+            });
+        }
+
+        function selectQuizType(type) {
+            state.quizType = type;
+            ['hira_to_pron', 'pron_to_hira', 'typing'].forEach(t => {
+                const btn = document.getElementById(`qtype-${t}`);
+                if (t === type) {
+                    btn.className = 'qtype-btn p-3 rounded-2xl border-2 border-indigoJp bg-indigoJp/5 text-left transition-all';
+                } else {
+                    btn.className = 'qtype-btn p-3 rounded-2xl border border-stone-200 bg-white text-left transition-all';
+                }
+            });
+        }
+
+        function toggleAllQuizRows(selectAll) {
+            const uniqueRows = [...new Set(HIRAGANA_DATA.map(d => d.row))];
+            state.selectedQuizRows.clear();
+            if (selectAll) {
+                uniqueRows.forEach(r => state.selectedQuizRows.add(r));
+            }
+            initQuizSetup();
+        }
+
+        function startQuiz(wrongOnly = false) {
+            let pool = [];
+            if (wrongOnly) {
+                pool = HIRAGANA_DATA.filter(d => state.wrongChars.has(d.char));
+            } else {
+                pool = HIRAGANA_DATA.filter(d => state.selectedQuizRows.has(d.row));
+            }
+
+            if (pool.length === 0) {
+                showToast('최소 1개 이상의 행을 선택해주세요.');
+                return;
+            }
+
+            const shuffled = [...pool].sort(() => Math.random() - 0.5);
+            state.quizQuestions = shuffled.slice(0, 10);
+            state.quizCurrentIdx = 0;
+            state.quizScore = 0;
+            state.quizAnswered = false;
+
+            document.getElementById('quiz-setup-panel').classList.add('hidden');
+            document.getElementById('quiz-result-panel').classList.add('hidden');
+            document.getElementById('quiz-play-panel').classList.remove('hidden');
+
+            renderQuizQuestion();
+        }
+
+        function quitQuiz() {
+            document.getElementById('quiz-play-panel').classList.add('hidden');
+            document.getElementById('quiz-result-panel').classList.add('hidden');
+            document.getElementById('quiz-setup-panel').classList.remove('hidden');
+            updateGlobalProgress();
+        }
+
+        function renderQuizQuestion() {
+            const q = state.quizQuestions[state.quizCurrentIdx];
+            state.quizAnswered = false;
+
+            document.getElementById('quiz-progress-label').textContent = `${state.quizCurrentIdx + 1} / ${state.quizQuestions.length}`;
+            document.getElementById('quiz-score-label').textContent = `정답: ${state.quizScore}`;
+            document.getElementById('quiz-feedback-box').classList.add('hidden');
+
+            const subEl = document.getElementById('quiz-question-sub');
+            const mainEl = document.getElementById('quiz-question-main');
+            const optionsGrid = document.getElementById('quiz-options-grid');
+            const typingForm = document.getElementById('quiz-typing-form');
+
+            optionsGrid.innerHTML = '';
+
+            if (state.quizType === 'typing') {
+                subEl.textContent = '다음 히라가나의 로마자 발음을 입력하세요';
+                mainEl.className = 'font-jp text-7xl font-bold text-sumi';
+                mainEl.textContent = q.char;
+                optionsGrid.classList.add('hidden');
+                typingForm.classList.remove('hidden');
+
+                const input = document.getElementById('quiz-typing-input');
+                input.value = '';
+                input.disabled = false;
+                setTimeout(() => input.focus(), 50);
+                return;
+            }
+
+            typingForm.classList.add('hidden');
+            optionsGrid.classList.remove('hidden');
+
+            if (state.quizType === 'hira_to_pron') {
+                subEl.textContent = '다음 히라가나의 발음은?';
+                mainEl.className = 'font-jp text-7xl font-bold text-sumi';
+                mainEl.textContent = q.char;
+            } else {
+                subEl.textContent = '다음 발음에 해당하는 히라가나는?';
+                mainEl.className = 'text-4xl sm:text-5xl font-extrabold text-indigoJp py-3';
+                mainEl.textContent = `${q.hangul} (${q.romaji})`;
+            }
+
+            const distractors = HIRAGANA_DATA
+                .filter(d => d.char !== q.char && d.romaji !== q.romaji)
+                .sort(() => Math.random() - 0.5)
+                .slice(0, 3);
+            const choices = [q, ...distractors].sort(() => Math.random() - 0.5);
+
+            choices.forEach(choice => {
+                const btn = document.createElement('button');
+                btn.className = 'py-4 px-3 rounded-2xl border-2 border-stone-200 bg-white hover:border-indigoJp/50 font-bold transition-all active:scale-98';
+                if (state.quizType === 'hira_to_pron') {
+                    btn.classList.add('text-base', 'sm:text-lg', 'text-sumi');
+                    btn.textContent = `${choice.hangul} (${choice.romaji})`;
+                } else {
+                    btn.classList.add('font-jp', 'text-3xl', 'text-sumi');
+                    btn.textContent = choice.char;
+                }
+                btn.onclick = () => selectMultipleChoice(choice, q, btn);
+                optionsGrid.appendChild(btn);
+            });
+        }
+
+        function selectMultipleChoice(chosen, correctItem, btnEl) {
+            if (state.quizAnswered) return;
+            state.quizAnswered = true;
+
+            const isCorrect = chosen.char === correctItem.char;
+            if (isCorrect) {
+                btnEl.className = 'py-4 px-3 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-700 font-bold transition-all';
+            } else {
+                btnEl.className = 'py-4 px-3 rounded-2xl border-2 border-amber-500 bg-amber-50 text-amber-800 font-bold transition-all';
+            }
+
+            processQuizResult(isCorrect, correctItem);
+        }
+
+        function submitTypingAnswer(e) {
+            e.preventDefault();
+            if (state.quizAnswered) return;
+
+            const input = document.getElementById('quiz-typing-input');
+            const val = input.value.trim().toLowerCase();
+            if (!val) return;
+
+            state.quizAnswered = true;
+            input.disabled = true;
+
+            const q = state.quizQuestions[state.quizCurrentIdx];
+            const validAnswers = [q.romaji.toLowerCase(), ...q.altRomaji.map(a => a.toLowerCase())];
+            const isCorrect = validAnswers.includes(val);
+
+            processQuizResult(isCorrect, q);
+        }
+
+        function processQuizResult(isCorrect, q) {
+            speakJapanese(q.char);
+
+            const feedbackBox = document.getElementById('quiz-feedback-box');
+            const feedbackText = document.getElementById('quiz-feedback-text');
+            feedbackBox.classList.remove('hidden');
+
+            if (isCorrect) {
+                state.quizScore++;
+                state.wrongChars.delete(q.char);
+                feedbackBox.className = 'p-4 rounded-2xl border border-emerald-200 bg-emerald-50 text-center space-y-3';
+                feedbackText.className = 'text-sm font-bold text-emerald-700';
+                feedbackText.textContent = `⭕ 정답입니다! ${q.char} = ${q.hangul} (${q.romaji})`;
+            } else {
+                state.wrongChars.add(q.char);
+                feedbackBox.className = 'p-4 rounded-2xl border border-amber-200 bg-amber-50 text-center space-y-3';
+                feedbackText.className = 'text-sm font-bold text-amber-800';
+                feedbackText.textContent = `💡 정답은 '${q.char} - ${q.hangul} (${q.romaji})' 입니다.`;
+            }
+
+            document.getElementById('quiz-score-label').textContent = `정답: ${state.quizScore}`;
+            updateGlobalProgress();
+        }
+
+        function nextQuizQuestion() {
+            state.quizCurrentIdx++;
+            if (state.quizCurrentIdx >= state.quizQuestions.length) {
+                document.getElementById('quiz-play-panel').classList.add('hidden');
+                document.getElementById('quiz-result-panel').classList.remove('hidden');
+                const total = state.quizQuestions.length;
+                const pct = Math.round((state.quizScore / total) * 100);
+                document.getElementById('quiz-result-summary').textContent = `${total}문제 중 ${state.quizScore}문제를 맞혔습니다.`;
+                document.getElementById('quiz-result-percent').textContent = `${pct}점`;
+            } else {
+                renderQuizQuestion();
+            }
+        }
+
+        function speakCurrentQuizQuestion(btn) {
+            const q = state.quizQuestions[state.quizCurrentIdx];
+            if (q) speakJapanese(q.char, btn);
+        }
+
+        // =========================================================================
+        // 10. MODE 4: 쓰기 연습 (드로잉 캔버스 + 컬러 획순 SVG + 단계별 애니메이션)
+        // =========================================================================
+        let canvas, ctx;
+        let strokeAnimTimers = [];
+
+        function resizeWritingCanvas() {
+            if (!canvas || !ctx) return;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            if (rect.width === 0 || rect.height === 0) return;
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.scale(dpr, dpr);
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.lineWidth = 10;
+            ctx.strokeStyle = '#1E242B';
+        }
+
+        function initWritingCanvas() {
+            canvas = document.getElementById('writing-canvas');
+            ctx = canvas.getContext('2d');
+
+            const select = document.getElementById('writing-char-select');
+            select.innerHTML = '';
+            HIRAGANA_DATA.forEach((item, idx) => {
+                const opt = document.createElement('option');
+                opt.value = idx;
+                opt.textContent = `${item.char} - ${item.hangul} (${item.romaji}) [${item.row}]`;
+                select.appendChild(opt);
+            });
+
+            window.addEventListener('resize', resizeWritingCanvas);
+            setTimeout(resizeWritingCanvas, 50);
+
+            const getPos = (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                return { x: clientX - rect.left, y: clientY - rect.top };
+            };
+
+            const startDraw = (e) => {
+                e.preventDefault();
+                state.isDrawing = true;
+                const pos = getPos(e);
+                state.lastX = pos.x;
+                state.lastY = pos.y;
+                ctx.beginPath();
+                ctx.arc(pos.x, pos.y, ctx.lineWidth / 2, 0, Math.PI * 2);
+                ctx.fillStyle = '#1E242B';
+                ctx.fill();
+            };
+
+            const moveDraw = (e) => {
+                if (!state.isDrawing) return;
+                e.preventDefault();
+                const pos = getPos(e);
+                ctx.beginPath();
+                ctx.moveTo(state.lastX, state.lastY);
+                ctx.lineTo(pos.x, pos.y);
+                ctx.stroke();
+                state.lastX = pos.x;
+                state.lastY = pos.y;
+            };
+
+            const endDraw = () => {
+                state.isDrawing = false;
+            };
+
+            canvas.addEventListener('mousedown', startDraw);
+            canvas.addEventListener('mousemove', moveDraw);
+            window.addEventListener('mouseup', endDraw);
+
+            canvas.addEventListener('touchstart', startDraw, { passive: false });
+            canvas.addEventListener('touchmove', moveDraw, { passive: false });
+            window.addEventListener('touchend', endDraw);
+
+            updateWritingCharUI();
+        }
+
+        function onSelectWritingChar(val) {
+            state.writingIndex = parseInt(val, 10);
+            updateWritingCharUI();
+        }
+
+        function changeWritingChar(delta) {
+            state.writingIndex = (state.writingIndex + delta + HIRAGANA_DATA.length) % HIRAGANA_DATA.length;
+            updateWritingCharUI();
+        }
+
+        function updateWritingCharUI() {
+            strokeAnimTimers.forEach(t => clearTimeout(t));
+            strokeAnimTimers = [];
+
+            const item = HIRAGANA_DATA[state.writingIndex];
+            if (!item) return;
+
+            document.getElementById('writing-char-select').value = state.writingIndex;
+            document.getElementById('write-pron-badge').textContent = `${item.hangul} (${item.romaji})`;
+            document.getElementById('write-stroke-info').textContent = `총 ${item.strokes}획 | ${item.guide}`;
+
+            const guideOverlay = document.getElementById('canvas-guide-overlay');
+            renderStrokeOrderSVG(guideOverlay, item.char, 'w-[86%] h-[86%]', true, null);
+
+            clearWritingCanvas();
+        }
+
+        function clearWritingCanvas() {
+            if (!canvas || !ctx) return;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            ctx.clearRect(0, 0, rect.width, rect.height);
+        }
+
+        function toggleWritingGuide() {
+            const showGuide = document.getElementById('toggle-guide-char').checked;
+            const guideOverlay = document.getElementById('canvas-guide-overlay');
+            guideOverlay.style.opacity = showGuide ? '1' : '0';
+        }
+
+        function playStrokeGuideAnimation() {
+            const item = HIRAGANA_DATA[state.writingIndex];
+            const guideOverlay = document.getElementById('canvas-guide-overlay');
+            document.getElementById('toggle-guide-char').checked = true;
+            toggleWritingGuide();
+
+            strokeAnimTimers.forEach(t => clearTimeout(t));
+            strokeAnimTimers = [];
+
+            const strokes = STROKE_SVG_MAP[item.char];
+            if (strokes && strokes.length > 0) {
+                for (let step = 1; step <= strokes.length; step++) {
+                    const timer = setTimeout(() => {
+                        renderStrokeOrderSVG(guideOverlay, item.char, 'w-[86%] h-[86%]', false, step);
+                    }, (step - 1) * 520);
+                    strokeAnimTimers.push(timer);
+                }
+                const resetTimer = setTimeout(() => {
+                    renderStrokeOrderSVG(guideOverlay, item.char, 'w-[86%] h-[86%]', true, null);
+                }, strokes.length * 520 + 450);
+                strokeAnimTimers.push(resetTimer);
+            } else {
+                renderStrokeOrderSVG(guideOverlay, item.char, 'w-[86%] h-[86%]', false, null);
+                const resetTimer = setTimeout(() => {
+                    renderStrokeOrderSVG(guideOverlay, item.char, 'w-[86%] h-[86%]', true, null);
+                }, 900);
+                strokeAnimTimers.push(resetTimer);
+            }
+        }
+
+        function speakWritingChar(btn) {
+            const item = HIRAGANA_DATA[state.writingIndex];
+            if (item) speakJapanese(item.char, btn);
+        }
+
+        // =========================================================================
+        // 11. 앱 초기화
+        // =========================================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            updateGlobalProgress();
+            renderChart();
+            initQuizSetup();
+            initWritingCanvas();
+        });
+    </script>
+</body>
+</html>
